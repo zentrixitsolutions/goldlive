@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gold Live">
+<title>Gold Live</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{--bg:#0f1115;--panel:#161a20;--line:#262b33;--ink:#e6e8eb;--muted:#8a919c;--gold:#d4a73a;--up:#26a69a;--dn:#ef5350}
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+  .app{display:flex;flex-direction:column;height:100%;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .tape{flex:none;height:46px;border-bottom:1px solid var(--line);overflow:hidden}
+  .views{flex:1;position:relative;overflow:hidden}
+  .view{position:absolute;inset:0;display:flex;flex-direction:column;overflow:auto;visibility:hidden}
+  .view.on{visibility:visible}
+  .info{flex:none;height:150px}
+  .chart{flex:1;min-height:380px}
+  .fill{flex:1;min-height:420px}
+  .tradingview-widget-container{height:100%;width:100%}
+  .tv-credit{font-size:11px;padding:2px 10px 4px;text-align:right}
+  .tv-credit a{color:#6b727c;text-decoration:none}
+  nav.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
+  nav.tabs button{border:0;background:none;color:var(--muted);font:inherit;font-size:11px;padding:8px 2px 7px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+  nav.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  nav.tabs button.on{color:var(--gold)}
+  .pad{padding:16px}
+  h2{font-size:17px;margin:4px 0 10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+  input,select{width:100%;height:44px;padding:0 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+  input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .res{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .res div span{display:block;font-size:12px;color:var(--muted)}
+  .res div b{font-size:20px;font-weight:600;white-space:nowrap}
+  .up{color:var(--up)}.dn{color:var(--dn)}.gold{color:var(--gold)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+  .seg button{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+  .seg button.on[data-side=buy]{background:#2962ff;border-color:#2962ff;color:#fff}
+  .seg button.on[data-side=sell]{background:var(--dn);border-color:var(--dn);color:#fff}
+  .sess{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center}
+  .dot{width:10px;height:10px;border-radius:50%;background:#3a3f47}
+  .dot.open{background:var(--up);box-shadow:0 0 0 3px rgba(38,166,154,.2)}
+  .sess small{color:var(--muted);font-size:13px;white-space:nowrap}
+  .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .about{display:flex;gap:14px;align-items:flex-start}
+  .coin{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#3a2a05;background:radial-gradient(circle at 35% 30%,#f6dc8c,#d4a73a 55%,#8f6a1a)}
+  .dev{text-align:center;font-size:13px;color:var(--muted);margin:4px 0 12px}
+  .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="splash" style="position:fixed;inset:0;z-index:99;background:#0f1115;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .4s">
+  <div class="coin" style="width:72px;height:72px;font-size:24px">Au</div>
+  <div style="font-size:22px;font-weight:700">Gold Live</div>
+  <div style="position:absolute;bottom:calc(32px + env(safe-area-inset-bottom));text-align:center;color:#8a919c;font-size:13px">Developed by<br><b style="color:#d4a73a;font-size:15px">Zentrix IT Solutions</b></div>
+</div>
+<div class="app">
+
+  <div class="tape" id="tape"></div>
+
+  <div class="views">
+    <section class="view on" id="v-chart">
+      <div class="info" id="info"></div>
+      <div class="chart" id="chart"></div>
+    </section>
+    <section class="view" id="v-signal"><div class="fill" id="signal"></div></section>
+    <section class="view" id="v-news"><div class="fill" id="news"></div></section>
+    <section class="view" id="v-cal"><div class="fill" id="cal"></div></section>
+    <section class="view" id="v-tools">
+      <div class="pad">
+        <div class="card">
+          <h2>Market sessions</h2>
+          <div id="wk"></div>
+          <div class="sess" id="sess"></div>
+          <p class="note">Times are shown in your phone's time zone. The London and New York overlap is usually the most active time for gold.</p>
+        </div>
+
+        <div class="card">
+          <h2>Lot size calculator</h2>
+          <div class="two">
+            <div><label for="bal">Balance (USD)</label><input id="bal" type="number" inputmode="decimal" value="1000"></div>
+            <div><label for="risk">Risk (%)</label><input id="risk" type="number" inputmode="decimal" value="1" step="0.1"></div>
+          </div>
+          <label for="sld">Stop loss distance (USD, e.g. 5.00 = 50 pips)</label>
+          <input id="sld" type="number" inputmode="decimal" value="5" step="0.1">
+          <div class="res">
+            <div><span>Lot size</span><b class="gold" id="lotOut">—</b></div>
+            <div><span>Risk amount</span><b id="riskOut">—</b></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Profit / loss calculator</h2>
+          <div class="seg" id="side"><button data-side="buy" class="on">Buy</button><button data-side="sell">Sell</button></div>
+          <div class="two">
+            <div><label for="lots">Lots</label><input id="lots" type="number" inputmode="decimal" value="0.10" step="0.01"></div>
+            <div><label for="lev">Leverage</label><select id="lev"><option>100</option><option>200</option><option selected>500</option><option>1000</option><option>2000</option></select></div>
+          </div>
+          <div class="two">
+            <div><label for="ent">Entry price</label><input id="ent" type="number" inputmode="decimal" value="4450.00" step="0.01"></div>
+            <div><label for="ext">Exit price</label><input id="ext" type="number" inputmode="decimal" value="4460.00" step="0.01"></div>
+          </div>
+          <div class="res">
+            <div><span>Profit / loss</span><b id="plOut">—</b></div>
+            <div><span>Margin required</span><b id="mgOut">—</b></div>
+            <div><span>Pips</span><b id="pipOut">—</b></div>
+            <div><span>Per $1 move</span><b id="perOut">—</b></div>
+          </div>
+          <p class="note">Gold: 1 lot = 100 oz, $1 move = 10 pips. Spread and swap are not included.</p>
+        </div>
+
+        <div class="card about">
+          <div class="coin">Au</div>
+          <div>
+            <h2 style="margin:0">Gold Live</h2>
+            <p class="note" style="margin:2px 0 0">Version 1.3</p>
+            <p style="margin:8px 0 0">Developed by <b class="gold">Zentrix IT Solutions</b></p>
+            <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
+          </div>
+        </div>
+        <p class="dev">© <span id="yr">2026</span> Zentrix IT Solutions</p>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabs" aria-label="Sections">
+    <button class="on" data-v="chart"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 8h-2v6h2M12 3v18M12 6h-2v8h2M18 6v14M18 10h-2v5h2"/></svg>Chart</button>
+    <button data-v="signal"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-6"/></svg>Signal</button>
+    <button data-v="news"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h10M7 16h10"/></svg>News</button>
+    <button data-v="cal"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Calendar</button>
+    <button data-v="tools"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>Tools</button>
+  </nav>
+</div>
+
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+setTimeout(()=>{const sp=document.getElementById('splash');sp.style.opacity='0';setTimeout(()=>sp.remove(),450)},1600);
+{
+const SYM='OANDA:XAUUSD', TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Karachi';
+const BASE='https://s3.tradingview.com/external-embedding/embed-widget-';
+
+/* Insert an official TradingView widget into a box (loaded only when its tab is first opened) */
+function widget(boxId,name,config,credit){
+  const box=document.getElementById(boxId);if(box.dataset.done)return;box.dataset.done='1';
+  const wrap=document.createElement('div');wrap.className='tradingview-widget-container';
+  const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';
+  inner.style.height=credit?'calc(100% - 22px)':'100%';inner.style.width='100%';
+  wrap.appendChild(inner);
+  if(credit){const c=document.createElement('div');c.className='tv-credit';c.innerHTML='<a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">Data by TradingView</a>';wrap.appendChild(c)}
+  const s=document.createElement('script');s.src=BASE+name+'.js';s.async=true;s.textContent=JSON.stringify(config);
+  wrap.appendChild(s);box.appendChild(wrap);
+}
+
+const LOAD={
+  chart(){
+    widget('info','symbol-info',{symbol:SYM,width:'100%',locale:'en',colorTheme:'dark',isTransparent:true});
+    widget('chart','advanced-chart',{autosize:true,symbol:SYM,interval:'15',timezone:TZ,theme:'dark',style:'1',locale:'en',
+      backgroundColor:'#0f1115',gridColor:'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:true,
+      hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA','STD;RSI'],support_host:'https://www.tradingview.com'},true);
+  },
+  signal(){widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:'dark'},true)},
+  news(){widget('news','timeline',{feedMode:'symbol',symbol:SYM,isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:'dark',locale:'en'},true)},
+  cal(){widget('cal','events',{colorTheme:'dark',isTransparent:true,width:'100%',height:'100%',locale:'en',importanceFilter:'0,1',countryFilter:'us,eu,gb,cn,jp'},true)},
+  tools(){}
+};
+
+/* Ticker tape: gold and the markets that move it */
+widget('tape','ticker-tape',{symbols:[
+  {proName:'OANDA:XAUUSD',title:'Gold'},{proName:'OANDA:XAGUSD',title:'Silver'},{proName:'TVC:DXY',title:'Dollar index'},
+  {proName:'TVC:US10Y',title:'US 10Y yield'},{proName:'TVC:USOIL',title:'Oil'},{proName:'OANDA:XAUEUR',title:'Gold / EUR'},
+  {proName:'FOREXCOM:SPXUSD',title:'S&P 500'},{proName:'BITSTAMP:BTCUSD',title:'Bitcoin'}],
+  showSymbolLogo:true,isTransparent:true,displayMode:'adaptive',colorTheme:'dark',locale:'en'});
+LOAD.chart();
+
+/* Bottom tabs */
+const tabs=document.querySelectorAll('nav.tabs button');
+tabs.forEach(b=>b.addEventListener('click',()=>{
+  tabs.forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+  LOAD[b.dataset.v]();
+}));
+
+/* ---- Market sessions ---- */
+const SESS=[['Sydney','Australia/Sydney',7,16],['Tokyo','Asia/Tokyo',9,18],['London','Europe/London',8,17],['New York','America/New_York',8,17]];
+function zoneParts(zone,d){const p={};new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'short'}).formatToParts(d).forEach(x=>p[x.type]=x.value);return p}
+function zoneOffsetMin(zone,d){const p=zoneParts(zone,d);const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute);return Math.round((asUTC-d.getTime())/60000)}
+const fmt=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+function sessions(){
+  const now=new Date(),ny=zoneParts('America/New_York',now),nyH=+ny.hour+ +ny.minute/60;
+  const weekend=(ny.weekday==='Sat')||(ny.weekday==='Fri'&&nyH>=17)||(ny.weekday==='Sun'&&nyH<18);
+  document.getElementById('wk').innerHTML=weekend?'<div class="banner">Weekend: the gold market is closed. It reopens on Sunday at 6 PM New York time.</div>':'';
+  document.getElementById('sess').innerHTML=SESS.map(([name,zone,o,c])=>{
+    const off=zoneOffsetMin(zone,now),p=zoneParts(zone,now),h=+p.hour+ +p.minute/60,open=!weekend&&h>=o&&h<c;
+    const day=Date.UTC(+p.year,+p.month-1,+p.day);
+    const oT=new Date(day+(o*60-off)*60000),cT=new Date(day+(c*60-off)*60000);
+    return `<span class="dot ${open?'open':''}"></span><span>${name}${open?' <small class="up">· Open</small>':''}</span><small>${fmt(oT)} – ${fmt(cT)}</small>`}).join('');
+}
+sessions();setInterval(sessions,60000);
+
+/* ---- Calculators ---- */
+const $=id=>document.getElementById(id),num=id=>parseFloat($(id).value)||0;
+const money=v=>(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function lotCalc(){
+  const riskAmt=num('bal')*num('risk')/100,sl=num('sld'),lots=sl>0?riskAmt/(sl*100):0;
+  $('lotOut').textContent=lots>0?(Math.floor(lots*100)/100).toFixed(2):'—';$('riskOut').textContent=money(riskAmt);
+}
+let side='buy';
+function plCalc(){
+  const lots=num('lots'),e=num('ent'),x=num('ext'),lev=num('lev')||500,diff=side==='buy'?x-e:e-x,pl=diff*100*lots;
+  const o=$('plOut');o.textContent=(pl>0?'+':'')+money(pl);o.className=pl>0?'up':pl<0?'dn':'';
+  $('mgOut').textContent=money(e*100*lots/lev);$('pipOut').textContent=(diff*10).toFixed(1);$('perOut').textContent=money(100*lots);
+}
+['bal','risk','sld'].forEach(id=>$(id).addEventListener('input',lotCalc));
+['lots','ent','ext','lev'].forEach(id=>$(id).addEventListener('input',plCalc));
+$('side').addEventListener('click',e=>{const b=e.target.closest('[data-side]');if(!b)return;side=b.dataset.side;
+  $('side').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));plCalc()});
+lotCalc();plCalc();
+$('yr').textContent=new Date().getFullYear();}
+</script>
+</body>
+</html>
