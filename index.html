@@ -128,6 +128,19 @@
   .inbtns .ghost.sm{height:48px}
   .skip{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;min-height:44px;cursor:pointer}
   .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .rngtop b{font-size:22px}.rngtop span{color:var(--muted);font-size:14px}
+  .meter{height:12px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+  .meter i{display:block;height:100%;border-radius:6px}
+  .pct{margin:6px 0 0;font-size:13px;color:var(--muted)}
+  .pos{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:14px;font-size:12px;color:var(--muted);white-space:nowrap}
+  .posbar{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--dn),var(--gold),var(--up))}
+  .posbar i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);border:3px solid var(--panel)}
+  .rmsg{margin:12px 0 0;font-weight:600}
+  .pat li{grid-template-columns:minmax(0,1fr) auto}.pat b{display:block}.pat small{color:var(--muted);font-size:13px}
+  .tag{font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(212,167,58,.18);color:var(--gold);margin-left:6px}
+  .zbadge{display:inline-block;background:#0c0e14;border-radius:12px;padding:6px 10px;line-height:0}
+  .zbadge img{display:block;height:auto}
+  .appimg{border-radius:22%;display:block}
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
 </style>
 <script>
@@ -137,10 +150,10 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
 </script>
 </head>
 <body>
-<div id="splash" style="position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .4s">
-  <div class="coin" style="width:72px;height:72px;font-size:24px">Au</div>
-  <div style="font-size:22px;font-weight:700">Gold Live</div>
-  <div style="position:absolute;bottom:calc(32px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:13px">Developed by<br><b style="color:var(--gold);font-size:15px">Zentrix IT Solutions</b></div>
+<div id="splash" style="position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s">
+  <img class="appimg" src="icon-512.png" alt="" width="120" height="120">
+  <div style="font-size:24px;font-weight:700">Gold Live</div>
+  <div style="position:absolute;bottom:calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:13px">Developed by<span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="180" height="49"></span></div>
 </div>
 <div class="app">
 
@@ -210,12 +223,17 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <div id="mtf"><p class="note">Loading market data…</p></div>
         </div>
         <div class="card">
+          <h2 style="margin:0 0 4px">Today's range</h2>
+          <div id="rng"><p class="note">Loading…</p></div>
+        </div>
+        <div class="card">
           <div class="ph"><h2 style="margin:0">Next move estimate</h2>
             <div class="tfp" id="ptf"><button data-tf="5m">5m</button><button data-tf="15m" class="on">15m</button><button data-tf="1h">1h</button></div></div>
           <div class="tfp mode" id="pmode"><button data-m="safe" class="on">High win rate</button><button data-m="normal">Big target</button></div>
           <div class="tfp mode" id="pflt"><button data-f="1" class="on">4h trend filter on</button><button data-f="0">Filter off</button></div>
           <div id="pred"><p class="note">Loading market data…</p></div>
         </div>
+        <div class="card" id="pat"><h2 style="margin:0">Candle patterns</h2><p class="note">Loading…</p></div>
         <div class="card">
           <h2 style="margin:0 0 8px">Today's support and resistance</h2>
           <div id="piv"><p class="note">Loading levels…</p></div>
@@ -270,11 +288,12 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
         </div>
 
         <div class="card about">
-          <div class="coin">Au</div>
+          <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">Gold Live</h2>
-            <p class="note" style="margin:2px 0 0">Version 2.0</p>
-            <p style="margin:8px 0 0">Developed by <b class="gold">Zentrix IT Solutions</b></p>
+            <p class="note" style="margin:2px 0 0">Version 2.3</p>
+            <p style="margin:8px 0 6px">Developed by</p>
+            <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
             <div class="links"><button class="ghost sm" data-open="intro">How to use</button><button class="ghost sm" data-open="legal">Disclaimer and privacy</button></div>
           </div>
@@ -285,6 +304,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
     <section class="view" id="v-journal">
       <div class="pad">
         <div class="card"><h2>Trade journal</h2><div class="stats" id="jStats"></div><div id="jCurve"></div></div>
+        <div class="card"><h2>Monthly report</h2><div id="jMonth"></div><h3 class="sub">By weekday</h3><div id="jDay"></div></div>
         <div class="card">
           <h2>Add a trade</h2>
           <div class="seg" id="jSide"><button data-side="buy" class="on">Buy</button><button data-side="sell">Sell</button></div>
@@ -343,8 +363,8 @@ const LOAD={
   chart(){
     widget('info','single-quote',{symbol:SYM,width:'100%',locale:'en',colorTheme:TH,isTransparent:true});
     widget('chart','advanced-chart',{autosize:true,symbol:SYM,interval:'15',timezone:TZ,theme:TH,style:'1',locale:'en',
-      backgroundColor:TH==='light'?'#ffffff':'#0f1115',gridColor:TH==='light'?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:true,
-      hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA','STD;RSI'],support_host:'https://www.tradingview.com'},true);
+      backgroundColor:TH==='light'?'#ffffff':'#0f1115',gridColor:TH==='light'?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:false,
+      hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA'],support_host:'https://www.tradingview.com'},true);
   },
   signal(){loadPred();loadExtra();widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:TH},true)},
   news(){widget('news','timeline',{feedMode:'symbol',symbol:SYM,isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:TH,locale:'en'},true)},
@@ -456,6 +476,16 @@ const lh=h=>new Date(Date.UTC(2026,0,1,h)).toLocaleTimeString([], {hour:'numeric
 function syncBtns(){$('ptf').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tf===P.tf));
   $('pmode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===P.m));
   $('pflt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.f===P.f))}
+function patterns(d,x,count){const out=[],n=d.c.length;
+  for(let i=n-2;i>=Math.max(1,n-1-count);i--){const o=d.o[i],c=d.c[i],h=d.h[i],l=d.l[i],po=d.o[i-1],pc=d.c[i-1],a=x.atr[i]||1,
+    body=Math.abs(c-o),rg=h-l,up=h-Math.max(o,c),lo=Math.min(o,c)-l;if(rg<0.4*a)continue;let q=null;
+    if(pc<po&&c>o&&o<=pc&&c>=po&&body>Math.abs(pc-po))q=['Bullish engulfing','up','Buyers swallowed the previous red candle.'];
+    else if(pc>po&&c<o&&o>=pc&&c<=po&&body>Math.abs(pc-po))q=['Bearish engulfing','dn','Sellers swallowed the previous green candle.'];
+    else if(lo>=2*body&&up<=0.25*rg)q=['Hammer (bullish pin bar)','up','Price was pushed down, then buyers rejected the low.'];
+    else if(up>=2*body&&lo<=0.25*rg)q=['Shooting star (bearish pin bar)','dn','Price was pushed up, then sellers rejected the high.'];
+    else if(body<=0.1*rg)q=['Doji','','Indecision: buyers and sellers are evenly matched.'];
+    if(q)out.push({t:d.t[i],n:q[0],b:q[1],m:q[2],last:i===n-2})}
+  return out}
 function renderPred(){
   const C=P.cache[P.tf],x=C.x,M=MODES[P.m],i=x.c.length-2,raw=score(i,x),a=x.atr[i],t4=C.tr[i];
   let side=raw.side,skip='';
@@ -466,6 +496,11 @@ function renderPred(){
   const B=bestSetup(),same=B&&B.tf===P.tf&&B.m===P.m&&B.f===P.f;
   const reasons=raw.s.concat([[t4,`4h trend is ${t4>0?'up':t4<0?'down':'unclear'}`]]);
   const SES=[['Asia',0,7],['London',7,13],['New York',13,21],['Late US',21,24]];
+  {const pt=patterns(C.d,x,12).slice(0,5);
+   $('pat').innerHTML=`<h2 style="margin:0 0 6px">Candle patterns (${P.tf})</h2>${pt.length?`<ul class="hist pat">${pt.map(z=>`<li><div><b class="${z.b}">${z.n}${z.last?'<span class="tag">Latest candle</span>':''}</b><small>${z.m}</small></div><span>${new Date(z.t).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span></li>`).join('')}</ul>`:'<p class="note">No clear pattern in the last 12 candles.</p>'}<p class="note">Patterns are stronger near support or resistance and when they agree with the signal above.</p>`}
+  P.share=side==='wait'
+    ?`Gold Live (${P.tf}, ${M.name}): no clear signal right now. WAIT.`
+    :`Gold Live signal: ${label} gold (XAUUSD)\nTimeframe ${P.tf}, ${M.name}${P.f?', 4h trend filter on':''}\nTarget: ${usd(tp)} (${pips(tp)}) · Stop loss: ${usd(sl)} (${pips(sl)})\nPast record: ${bt.w} wins, ${bt.ls} losses, net ${sgp(bt.net)}`;
   $('pred').innerHTML=`
     <div class="best">${B?`<span>Best setup right now (highest profit factor on recent data)</span><b>${B.tf} · ${MODES[B.m].name} · ${B.f?'4h filter on':'filter off'}</b><small>${B.w} wins, ${B.ls} losses · net ${sgp(B.net)} · profit factor ${B.pf>=99?'no losses':B.pf.toFixed(2)}</small>${same?'<em>You are using this setup</em>':`<button class="ghost sm" data-use="${B.tf}|${B.m}|${B.f}">Use this setup</button>`}`
       :'<span>Best setup right now</span><b class="dn">No setup is profitable on recent data. Staying out is the safer choice.</b>'}</div>
@@ -479,6 +514,7 @@ function renderPred(){
        <p class="lot">${lot>=0.01?`Suggested lot: <b>${lot.toFixed(2)}</b> for ${money(bal)} balance at ${rk}% risk`:`Your ${rk}% risk on ${money(bal)} is too small for this stop. Even 0.01 lot would risk ${money(sl)}.`} <small>(change balance and risk in Tools)</small></p>`}
     <ul class="why">${reasons.map(([v,t])=>`<li><i class="${v>0?'up':v<0?'dn':''}">${v>0?'▲':v<0?'▼':'•'}</i>${t}</li>`).join('')}</ul>
     <div class="bt">Past signals with this setup (last 600 candles): <b>${bt.w} hit target, ${bt.ls} hit stop loss</b>${tot?` (${pct}% win rate)`:''}<br>Net result: <b class="${bt.net>=0?'up':'dn'}">${sgp(bt.net)}</b> (≈ ${bt.net>=0?'+':'−'}${usd(Math.abs(bt.net))} at 0.01 lot, before spread)</div>
+    <button class="ghost sm" data-share="1" style="margin-top:12px">Share this signal</button>
     <h3 class="sub">Last signals</h3>
     ${bt.list.length?`<ul class="hist">${bt.list.slice(-10).reverse().map(z=>`<li><span>${new Date(z.t).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span><b class="${z.side==='buy'?'tb':'ts'}">${z.side.toUpperCase()}</b><em class="${z.res}">${{win:'Target hit',loss:'Stop loss',open:'Running',expired:'No result'}[z.res]}</em></li>`).join('')}</ul>`:'<p class="note">No signals in this period.</p>'}
     <h3 class="sub">Best trading hours</h3>
@@ -490,13 +526,18 @@ const pick=(id,attr,fn)=>$(id).addEventListener('click',e=>{const b=e.target.clo
 pick('ptf','data-tf',b=>{P.tf=b.dataset.tf});
 pick('pmode','data-m',b=>{P.m=b.dataset.m});
 pick('pflt','data-f',b=>{P.f=+b.dataset.f});
-$('pred').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(!b)return;const [tf,m,f]=b.dataset.use.split('|');P.tf=tf;P.m=m;P.f=+f;syncBtns();renderPred()});
+$('pred').addEventListener('click',async e=>{if(e.target.closest('[data-share]')){
+    const txt=P.share+'\nEstimate only, not financial advice.\nGet the free app: '+location.href.split('#')[0];
+    if(navigator.share){try{await navigator.share({title:'Gold Live signal',text:txt})}catch(err){}}
+    else{try{await navigator.clipboard.writeText(txt);tst('Signal copied')}catch(err){}}
+    return}
+  const b=e.target.closest('[data-use]');if(!b)return;const [tf,m,f]=b.dataset.use.split('|');P.tf=tf;P.m=m;P.f=+f;syncBtns();renderPred()});
 $('ptf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;P.tf=b.dataset.tf;
   $('ptf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('pred').innerHTML='<p class="note">Loading market data…</p>';loadPred()});
 
 /* ---- All timeframes + daily pivot levels ---- */
 async function kl(tf,limit){const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=${tf}&limit=${limit}`);
-  if(!r.ok)throw new Error('http');const k=await r.json();return{t:k.map(v=>+v[0]),h:k.map(v=>+v[2]),l:k.map(v=>+v[3]),c:k.map(v=>+v[4])}}
+  if(!r.ok)throw new Error('http');const k=await r.json();return{t:k.map(v=>+v[0]),o:k.map(v=>+v[1]),h:k.map(v=>+v[2]),l:k.map(v=>+v[3]),c:k.map(v=>+v[4])}}
 function build(d){const c=d.c,e12=emaA(c,12),e26=emaA(c,26),macd=c.map((_,i)=>e12[i]-e26[i]),sg=emaA(macd,9);
   return{c,e20:emaA(c,20),e50:emaA(c,50),rsi:rsiA(c),atr:atrA(d.h,d.l,c),hist:macd.map((m,i)=>m-sg[i])}}
 const MTF=['5m','15m','1h','4h'];let xBusy=false,xTimer=null;
@@ -511,14 +552,22 @@ async function loadExtra(){
     $('mtf').innerHTML=`<div class="tiles">${res.map(z=>`<div class="tile"><span>${z.tf}</span><b class="sigb sm ${z.r.side}">${z.r.side.toUpperCase()}</b><small>score ${z.r.t>0?'+':''}${z.r.t} of 4</small></div>`).join('')}</div><p class="verdict ${n>=3&&lead!=='wait'?lead:''}">${verdict}</p>`;
   }catch(e){$('mtf').innerHTML='<p class="note">Could not load market data. Check your internet connection.</p>'}
   try{
-    const d=await kl('1d',2),H=d.h[0],L=d.l[0],C=d.c[0],now=d.c[1],Pp=(H+L+C)/3;
+    const d=await kl('1d',21),nd=d.c.length,H=d.h[nd-2],L=d.l[nd-2],C=d.c[nd-2],now=d.c[nd-1],Pp=(H+L+C)/3;
+    {const rg=[];for(let k=Math.max(0,nd-15);k<nd-1;k++)rg.push(d.h[k]-d.l[k]);const avg=rg.reduce((a,b)=>a+b,0)/(rg.length||1);
+     const tH=d.h[nd-1],tL=d.l[nd-1],tr=tH-tL,used=avg?tr/avg*100:0,pos=tr?(now-tL)/tr*100:50;
+     const col=used>=90?'var(--dn)':used>=60?'var(--gold)':'var(--up)';
+     const msg=used>=90?'Gold has already moved its usual daily range. Less room is left today, so use smaller targets or wait.':used>=60?'A normal amount of movement so far. Some room is left, but it is shrinking.':'Plenty of room left. Gold usually moves more than this in a day.';
+     $('rng').innerHTML=`<div class="rngtop"><b>${usd(tr)}</b> <span>moved today, average day ${usd(avg)} (last 14 days)</span></div>
+       <div class="meter"><i style="width:${Math.min(100,used).toFixed(0)}%;background:${col}"></i></div><p class="pct">${Math.round(used)}% of a normal day's move</p>
+       <div class="pos"><span>Low ${tL.toFixed(2)}</span><div class="posbar"><i style="left:${Math.min(100,Math.max(0,pos)).toFixed(0)}%"></i></div><span>High ${tH.toFixed(2)}</span></div>
+       <p class="rmsg" style="color:${col}">${msg}</p><p class="note">The day starts at ${lh(0)} your time (00:00 UTC). PAXG/USDT prices.</p>`}
     const lv=[['R3',H+2*(Pp-L)],['R2',Pp+(H-L)],['R1',2*Pp-L],['Pivot',Pp],['S1',2*Pp-H],['S2',Pp-(H-L)],['S3',L-2*(H-Pp)]];
     let rows='',placed=false;
     lv.forEach(([nm,v])=>{if(!placed&&now>=v){rows+=nowRow(now);placed=true}
       rows+=`<tr class="${nm[0]==='R'?'r':nm[0]==='S'?'s':'p'}"><td>${nm}</td><td class="num">${v.toFixed(2)}</td><td class="num">${v-now>=0?'+':'−'}${Math.abs(v-now).toFixed(2)}</td></tr>`});
     if(!placed)rows+=nowRow(now);
     $('piv').innerHTML=`<table class="pv"><thead><tr><th>Level</th><th class="num">Price</th><th class="num">Distance</th></tr></thead><tbody>${rows}</tbody></table><p class="note">Classic pivots from yesterday's high ${H.toFixed(2)}, low ${L.toFixed(2)} and close ${C.toFixed(2)} (PAXG/USDT, UTC day). R = resistance, S = support. Broker prices can differ by a few dollars, so use the distances.</p>`;
-  }catch(e){$('piv').innerHTML='<p class="note">Could not load levels. Check your internet connection.</p>'}
+  }catch(e){$('piv').innerHTML='<p class="note">Could not load levels. Check your internet connection.</p>';$('rng').innerHTML='<p class="note">Could not load today\'s range.</p>'}
   xBusy=false;clearTimeout(xTimer);xTimer=setTimeout(loadExtra,60000);
 }
 
@@ -539,6 +588,14 @@ function renderJ(){
    if(pts.length>2){const mx=Math.max(...pts,0),mn=Math.min(...pts,0),W=300,Hh=90,yy=v=>8+(mx-v)/((mx-mn)||1)*(Hh-16),xx=k=>k/(pts.length-1)*W;
      $('jCurve').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" style="width:100%;height:110px;display:block;margin-top:14px" role="img" aria-label="Account growth chart"><line x1="0" x2="${W}" y1="${yy(0)}" y2="${yy(0)}" stroke="#3a3f47" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><polyline points="${pts.map((v,k)=>xx(k).toFixed(1)+','+yy(v).toFixed(1)).join(' ')}" fill="none" stroke="${cum>=0?'#26a69a':'#ef5350'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><p class="note" style="margin-top:4px">Account growth, trade by trade</p>`}
    else $('jCurve').innerHTML=''}
+  {const mo={},dy=[0,1,2,3,4,5,6].map(()=>({n:0,w:0,net:0}));
+   J.forEach(t=>{const d=new Date(t.t),k=d.getFullYear()*100+d.getMonth(),v=jpl(t),m=mo[k]||(mo[k]={n:0,w:0,net:0,d});m.n++;if(v>0)m.w++;m.net+=v;const D=dy[d.getDay()];D.n++;if(v>0)D.w++;D.net+=v});
+   const row=(lab,z,best)=>`<tr><td>${lab}${best?'<span class="tag">Best</span>':''}</td><td class="num">${z.n}</td><td class="num">${Math.round(z.w/z.n*100)}%</td><td class="num ${z.net>=0?'up':'dn'}">${sgm(z.net)}</td></tr>`;
+   const head='<table class="pv"><thead><tr><th>Period</th><th class="num">Trades</th><th class="num">Win rate</th><th class="num">Net</th></tr></thead><tbody>';
+   const ks=Object.keys(mo).sort((a,b)=>b-a);
+   $('jMonth').innerHTML=ks.length?head+ks.map(k=>row(mo[k].d.toLocaleDateString([], {month:'long',year:'numeric'}),mo[k],false)).join('')+'</tbody></table>':'<p class="note">Your monthly results will appear here after you log trades.</p>';
+   const used=dy.map((z,i)=>({z,i})).filter(q=>q.z.n>0),bestI=used.length>1?used.reduce((a,b)=>b.z.net>a.z.net?b:a).i:-1;
+   $('jDay').innerHTML=used.length?head.replace('Period','Day')+used.map(q=>row(new Date(2026,10,29+q.i).toLocaleDateString([], {weekday:'long'}),q.z,q.i===bestI)).join('')+'</tbody></table>':'<p class="note">Log trades on different days to see which weekday works best for you.</p>'}
   $('jStats').innerHTML=st.map(([k,v,c])=>`<div><span>${k}</span><b class="${has&&c?c:''}">${v}</b></div>`).join('');
   $('jList').innerHTML=has?J.slice().sort((a,b)=>b.t-a.t).map(t=>{const v=jpl(t);
     return `<div class="jrow"><div><b class="${t.s==='buy'?'tb':'ts'}">${t.s==='buy'?'Buy':'Sell'}</b> ${t.l.toFixed(2)} lot · ${t.e.toFixed(2)} → ${t.x.toFixed(2)}<small>${new Date(t.t).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}${t.n?' · '+esc(t.n):''}</small></div><div class="jr"><b class="${v>=0?'up':'dn'}">${sgm(v)}</b><button class="x" data-del="${esc(t.id)}">Delete</button></div></div>`}).join('')

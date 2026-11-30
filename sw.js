@@ -1,5 +1,5 @@
-const CACHE='goldlive-v9';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.json','icon-192.png','icon-512.png'])));self.skipWaiting()});
+const CACHE='goldlive-v12';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.json','icon-192.png','icon-512.png','zentrix-logo.png'])));self.skipWaiting()});
 self.addEventListener('activate',e=>self.clients.claim());
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
