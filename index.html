@@ -112,6 +112,22 @@
   .ctx hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
   .tst{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
   .tst.show{opacity:1}
+  .offline{flex:none;background:var(--dn);color:#fff;font-size:13px;font-weight:600;text-align:center;padding:8px 12px}
+  .sheet{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .sheet-in{max-width:640px;margin:0 auto;padding:0 18px 48px}
+  .sheet-hd{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .sheet-hd h2{margin:0}
+  .xbtn{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer}
+  .legal h3{font-size:16px;margin:22px 0 6px}.legal p,.legal li{font-size:15px;line-height:1.6;color:var(--ink)}.legal ul{padding-left:20px;margin:6px 0}
+  .intro{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:32px 24px;max-width:460px;margin:0 auto}
+  .intro .ic{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:rgba(212,167,58,.14);color:var(--gold)}
+  .intro .ic svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .intro h2{font-size:24px;margin:6px 0 0;line-height:1.2}.intro p{font-size:16px;color:var(--muted);margin:0;line-height:1.6}
+  .dots{display:flex;gap:8px;margin:6px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--gold);width:22px;border-radius:4px}
+  .inbtns{display:grid;grid-template-columns:auto 1fr;gap:10px;width:100%;margin-top:8px}
+  .inbtns .ghost.sm{height:48px}
+  .skip{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;min-height:44px;cursor:pointer}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
 </style>
 <script>
@@ -129,6 +145,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
 <div class="app">
 
   <div class="top"><div class="tape" id="tape"></div><button class="more" id="moreBtn" aria-label="More options"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
+  <div class="offline" id="offline" hidden>No internet connection. Live data will resume when you are back online.</div>
   <div class="ctxbg" id="ctxBg" hidden></div>
   <div class="ctx" id="ctx" role="menu" hidden>
     <button data-act="refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Refresh</button>
@@ -138,9 +155,48 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
     <button data-act="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy app link</button>
     <hr>
     <button data-act="journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6"/></svg>Add trade to journal</button>
+    <button data-act="intro"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg>How to use</button>
+    <button data-act="legal"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Disclaimer and privacy</button>
     <button data-act="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About Gold Live</button>
   </div>
   <div class="tst" id="tst" role="status" aria-live="polite"></div>
+
+  <div class="sheet" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="inT">
+    <div class="intro">
+      <div class="ic" id="inIcon"></div>
+      <h2 id="inT"></h2>
+      <p id="inP"></p>
+      <div class="dots" id="inDots"></div>
+      <div class="inbtns"><button class="ghost sm" id="inBack">Back</button><button class="primary" id="inNext" style="margin:0">Next</button></div>
+      <button class="skip" id="inSkip">Skip</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="legal" hidden role="dialog" aria-modal="true" aria-labelledby="legalT">
+    <div class="sheet-in legal">
+      <div class="sheet-hd"><h2 id="legalT">Disclaimer and privacy</h2><button class="xbtn" data-close="legal" aria-label="Close">✕</button></div>
+      <p class="note">Last updated: November 30, 2026</p>
+      <h3>Disclaimer</h3>
+      <ul>
+        <li>Gold Live is for information and education only. Nothing in this app is financial, investment or trading advice.</li>
+        <li>Trading gold (XAUUSD) with leverage is high risk. You can lose some or all of the money you trade with. Only trade money you can afford to lose.</li>
+        <li>Signals, targets, stop losses, win rates and "best setup" results are estimates calculated from technical indicators on past data. Past results do not guarantee future results, and no signal is right every time.</li>
+        <li>Signal prices come from PAXG/USDT, a token that tracks the gold price. Your broker's gold price can differ by a few dollars.</li>
+        <li>Gold Live is not a broker. It does not hold your money, place trades or connect to your trading account.</li>
+        <li>You are responsible for your own trading decisions. Zentrix IT Solutions is not liable for any loss arising from use of this app.</li>
+      </ul>
+      <h3>Privacy</h3>
+      <ul>
+        <li>Gold Live has no sign-up and does not collect your name, email, phone number or location.</li>
+        <li>Your trade journal, theme and calculator settings are saved only on your own device. They are never sent to us. Clearing your browser data or removing the app deletes them.</li>
+        <li>To show live data, the app loads content from TradingView (charts, quotes, news, calendar and technical ratings) and Binance public market data (prices for signals). These services receive standard technical information, such as your IP address, under their own privacy policies.</li>
+        <li>Gold Live shows no ads and uses no analytics or tracking of its own.</li>
+      </ul>
+      <h3>Third-party data</h3>
+      <p>Market data, charts and news are provided by TradingView. Signal calculations use Binance public market data. These providers are not affiliated with Zentrix IT Solutions.</p>
+      <p class="note">© Zentrix IT Solutions</p>
+    </div>
+  </div>
 
   <div class="views">
     <section class="view on" id="v-chart">
@@ -217,9 +273,10 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <div class="coin">Au</div>
           <div>
             <h2 style="margin:0">Gold Live</h2>
-            <p class="note" style="margin:2px 0 0">Version 1.9</p>
+            <p class="note" style="margin:2px 0 0">Version 2.0</p>
             <p style="margin:8px 0 0">Developed by <b class="gold">Zentrix IT Solutions</b></p>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
+            <div class="links"><button class="ghost sm" data-open="intro">How to use</button><button class="ghost sm" data-open="legal">Disclaimer and privacy</button></div>
           </div>
         </div>
         <p class="dev">© <span id="yr">2026</span> Zentrix IT Solutions</p>
@@ -519,6 +576,33 @@ let lp=null;
 document.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('input,textarea,select,button,a,.ctx'))return;
   const t=e.touches[0],x=t.clientX,y=t.clientY;lp=setTimeout(()=>{lp=null;openMenu(x,y)},600)},{passive:true});
 ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(lp);lp=null},{passive:true}));
+/* ---- How to use (shown once), disclaimer page, offline notice ---- */
+const SL=[
+  {i:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 15l3-4 2 2 3-5"/></svg>',t:'Welcome to Gold Live',p:'Live gold (XAUUSD) chart, news, economic calendar, signals and trading tools in one app. Developed by Zentrix IT Solutions.'},
+  {i:'<svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-6"/></svg>',t:'Read the Signal tab',p:'Start with "All timeframes" and "Best setup right now". Trust a setup only when its net result is positive. The 4h trend filter skips trades against the bigger trend.'},
+  {i:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>',t:'Plan and track your trades',p:'Use Tools for lot size, profit and market sessions. Log every trade in Journal to see your real win rate and account growth. Long press anywhere for more options.'},
+  {i:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg>',t:'Trade safely',p:'Signals are estimates, not guarantees. Risk only 1 to 2% of your balance per trade, use a stop loss, and practise on a demo account first.'}];
+let si=0;
+function renderIntro(){const z=SL[si];$('inIcon').innerHTML=z.i;$('inT').textContent=z.t;$('inP').textContent=z.p;
+  $('inDots').innerHTML=SL.map((_,k)=>`<i class="${k===si?'on':''}"></i>`).join('');
+  $('inBack').style.visibility=si?'visible':'hidden';$('inSkip').style.visibility=si<SL.length-1?'visible':'hidden';
+  $('inNext').textContent=si===SL.length-1?'I understand, get started':'Next'}
+function showIntro(){si=0;renderIntro();$('intro').hidden=false}
+function doneIntro(){$('intro').hidden=true;try{localStorage.setItem('goldlive-intro','1')}catch(err){}}
+$('inNext').addEventListener('click',()=>{if(si<SL.length-1){si++;renderIntro()}else doneIntro()});
+$('inBack').addEventListener('click',()=>{if(si>0){si--;renderIntro()}});
+$('inSkip').addEventListener('click',doneIntro);
+let seen=null;try{seen=localStorage.getItem('goldlive-intro')}catch(err){}
+if(!seen)showIntro();
+const openSheet=id=>{if(id==='intro')showIntro();else{$(id).hidden=false;$(id).scrollTop=0}};
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openSheet(o.dataset.open);return}
+  const c=e.target.closest('[data-close]');if(c)$(c.dataset.close).hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('legal').hidden=true}});
+function netState(){$('offline').hidden=navigator.onLine!==false}
+addEventListener('offline',netState);
+addEventListener('online',()=>{netState();tst('Back online');if(P.cache){P.at=0;loadPred();loadExtra()}});
+netState();
+
 const goTab=v=>{const b=document.querySelector(`nav.tabs button[data-v="${v}"]`);if(b)b.click()};
 ctx.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;closeMenu();
   if(a==='refresh'){location.reload()}
@@ -526,6 +610,8 @@ ctx.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if
   else if(a==='copy'){try{await navigator.clipboard.writeText(APP_URL);tst('App link copied')}catch(err){tst(APP_URL)}}
   else if(a==='share'){if(navigator.share){try{await navigator.share({title:'Gold Live',text:'Live gold chart, signals and tools by Zentrix IT Solutions',url:APP_URL})}catch(err){}}
     else{try{await navigator.clipboard.writeText(APP_URL);tst('App link copied')}catch(err){tst(APP_URL)}}}
+  else if(a==='intro'){showIntro()}
+  else if(a==='legal'){openSheet('legal')}
   else if(a==='journal'){goTab('journal');setTimeout(()=>{$('jEnt').focus()},150)}
   else if(a==='about'){goTab('tools');setTimeout(()=>{const el=document.querySelector('.about');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},150)}
 });
