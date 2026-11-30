@@ -291,7 +291,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">Gold Live</h2>
-            <p class="note" style="margin:2px 0 0">Version 2.3</p>
+            <p class="note" style="margin:2px 0 0">Version 2.4</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
@@ -363,7 +363,7 @@ const LOAD={
   chart(){
     widget('info','single-quote',{symbol:SYM,width:'100%',locale:'en',colorTheme:TH,isTransparent:true});
     widget('chart','advanced-chart',{autosize:true,symbol:SYM,interval:'15',timezone:TZ,theme:TH,style:'1',locale:'en',
-      backgroundColor:TH==='light'?'#ffffff':'#0f1115',gridColor:TH==='light'?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:false,
+      backgroundColor:TH==='light'?'#ffffff':'#0f1115',gridColor:TH==='light'?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:true,
       hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA'],support_host:'https://www.tradingview.com'},true);
   },
   signal(){loadPred();loadExtra();widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:TH},true)},
