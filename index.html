@@ -27,7 +27,7 @@
   .tradingview-widget-container{height:100%;width:100%}
   .tv-credit{font-size:11px;padding:2px 10px 4px;text-align:right}
   .tv-credit a{color:#6b727c;text-decoration:none}
-  nav.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
+  nav.tabs{flex:none;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
   nav.tabs button{border:0;background:none;color:var(--muted);font:inherit;font-size:11px;padding:8px 2px 7px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
   nav.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   nav.tabs button.on{color:var(--gold)}
@@ -66,6 +66,25 @@
   .why{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:14px}
   .why li{display:flex;gap:8px;align-items:baseline}.why i{font-style:normal;font-weight:700;width:14px;flex:none}
   .bt{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:14px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tile{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+  .tile span,.tile small{font-size:12px;color:var(--muted)}
+  .sigb.sm{font-size:16px;padding:3px 10px;border-radius:8px}
+  .verdict{margin:10px 0 0;font-weight:600}.verdict.buy{color:#6b95ff}.verdict.sell{color:var(--dn)}
+  .pv{width:100%;border-collapse:collapse;font-size:14px}
+  .pv th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:6px 4px;border-bottom:1px solid var(--line)}
+  .pv td{padding:7px 4px;border-bottom:1px solid #1b1f26}.pv .num{text-align:right;white-space:nowrap}
+  .pv tr.r td:first-child{color:var(--dn);font-weight:600}.pv tr.s td:first-child{color:var(--up);font-weight:600}.pv tr.p td:first-child{color:var(--gold);font-weight:600}
+  .pv tr.now td{background:rgba(212,167,58,.12);color:var(--gold);font-weight:700}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats span{display:block;font-size:12px;color:var(--muted)}.stats b{font-size:18px;font-weight:600;white-space:nowrap}
+  .primary{width:100%;height:48px;margin-top:12px;border:0;border-radius:8px;background:var(--gold);color:#1a1305;font:inherit;font-weight:700;cursor:pointer}
+  .err{color:var(--dn);font-size:13px;margin:6px 0 0;min-height:1em}
+  .jrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .jrow small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .jr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+  .x{min-height:32px;padding:0 10px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+  .ghost.sm{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+  .tb{color:#6b95ff}.ts{color:var(--dn)}
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
 </style>
 </head>
@@ -87,10 +106,18 @@
     <section class="view" id="v-signal">
       <div class="pad" style="padding-bottom:0">
         <div class="card">
+          <div class="ph"><h2 style="margin:0">All timeframes</h2></div>
+          <div id="mtf"><p class="note">Loading market data…</p></div>
+        </div>
+        <div class="card">
           <div class="ph"><h2 style="margin:0">Next move estimate</h2>
             <div class="tfp" id="ptf"><button data-tf="5m">5m</button><button data-tf="15m" class="on">15m</button><button data-tf="1h">1h</button></div></div>
           <div class="tfp mode" id="pmode"><button data-m="safe" class="on">High win rate</button><button data-m="normal">Big target</button></div>
           <div id="pred"><p class="note">Loading market data…</p></div>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 8px">Today's support and resistance</h2>
+          <div id="piv"><p class="note">Loading levels…</p></div>
         </div>
         <h2 style="margin:6px 0 0">TradingView technical rating</h2>
       </div>
@@ -145,12 +172,38 @@
           <div class="coin">Au</div>
           <div>
             <h2 style="margin:0">Gold Live</h2>
-            <p class="note" style="margin:2px 0 0">Version 1.6</p>
+            <p class="note" style="margin:2px 0 0">Version 1.7</p>
             <p style="margin:8px 0 0">Developed by <b class="gold">Zentrix IT Solutions</b></p>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
           </div>
         </div>
         <p class="dev">© <span id="yr">2026</span> Zentrix IT Solutions</p>
+      </div>
+    </section>
+    <section class="view" id="v-journal">
+      <div class="pad">
+        <div class="card"><h2>Trade journal</h2><div class="stats" id="jStats"></div></div>
+        <div class="card">
+          <h2>Add a trade</h2>
+          <div class="seg" id="jSide"><button data-side="buy" class="on">Buy</button><button data-side="sell">Sell</button></div>
+          <div class="two">
+            <div><label for="jLots">Lots</label><input id="jLots" type="number" inputmode="decimal" step="0.01" value="0.01"></div>
+            <div><label for="jDate">Date and time</label><input id="jDate" type="datetime-local"></div>
+          </div>
+          <div class="two">
+            <div><label for="jEnt">Entry price</label><input id="jEnt" type="number" inputmode="decimal" step="0.01" placeholder="4450.00"></div>
+            <div><label for="jExt">Exit price</label><input id="jExt" type="number" inputmode="decimal" step="0.01" placeholder="4458.50"></div>
+          </div>
+          <label for="jNote">Note (optional)</label>
+          <input id="jNote" type="text" maxlength="120" placeholder="Breakout after CPI">
+          <button class="primary" id="jAdd">Save trade</button>
+          <p class="err" id="jErr"></p>
+        </div>
+        <div class="card">
+          <div class="ph"><h2 style="margin:0">History</h2><button class="ghost sm" id="jCopy">Copy CSV</button></div>
+          <div id="jList"></div>
+          <p class="note">Saved only on this phone.</p>
+        </div>
       </div>
     </section>
   </div>
@@ -161,6 +214,7 @@
     <button data-v="news"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h10M7 16h10"/></svg>News</button>
     <button data-v="cal"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Calendar</button>
     <button data-v="tools"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>Tools</button>
+    <button data-v="journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Journal</button>
   </nav>
 </div>
 
@@ -190,10 +244,11 @@ const LOAD={
       backgroundColor:'#0f1115',gridColor:'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:true,
       hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA','STD;RSI'],support_host:'https://www.tradingview.com'},true);
   },
-  signal(){loadPred();widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:'dark'},true)},
+  signal(){loadPred();loadExtra();widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:'dark'},true)},
   news(){widget('news','timeline',{feedMode:'symbol',symbol:SYM,isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:'dark',locale:'en'},true)},
   cal(){widget('cal','events',{colorTheme:'dark',isTransparent:true,width:'100%',height:'100%',locale:'en',importanceFilter:'0,1',countryFilter:'us,eu,gb,cn,jp'},true)},
-  tools(){}
+  tools(){},
+  journal(){renderJ()}
 };
 
 /* Ticker tape: gold and the markets that move it */
@@ -298,7 +353,70 @@ async function loadPred(){
 $('pmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;P.m=b.dataset.m;
   $('pmode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));loadPred()});
 $('ptf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;P.tf=b.dataset.tf;
-  $('ptf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('pred').innerHTML='<p class="note">Loading market data…</p>';loadPred()});}
+  $('ptf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('pred').innerHTML='<p class="note">Loading market data…</p>';loadPred()});
+
+/* ---- All timeframes + daily pivot levels ---- */
+async function kl(tf,limit){const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=${tf}&limit=${limit}`);
+  if(!r.ok)throw new Error('http');const k=await r.json();return{h:k.map(v=>+v[2]),l:k.map(v=>+v[3]),c:k.map(v=>+v[4])}}
+function build(d){const c=d.c,e12=emaA(c,12),e26=emaA(c,26),macd=c.map((_,i)=>e12[i]-e26[i]),sg=emaA(macd,9);
+  return{c,e20:emaA(c,20),e50:emaA(c,50),rsi:rsiA(c),atr:atrA(d.h,d.l,c),hist:macd.map((m,i)=>m-sg[i])}}
+const MTF=['5m','15m','1h','4h'];let xBusy=false,xTimer=null;
+const nowRow=v=>`<tr class="now"><td>Now</td><td class="num">${v.toFixed(2)}</td><td class="num">—</td></tr>`;
+async function loadExtra(){
+  if(xBusy)return;xBusy=true;
+  try{
+    const res=await Promise.all(MTF.map(tf=>kl(tf,200).then(d=>{const x=build(d);return{tf,r:score(x.c.length-2,x)}})));
+    const cnt={buy:0,sell:0,wait:0};res.forEach(z=>cnt[z.r.side]++);
+    const lead=cnt.buy>cnt.sell?'buy':cnt.sell>cnt.buy?'sell':'wait',n=Math.max(cnt.buy,cnt.sell);
+    const verdict=(lead==='wait'||n<2)?'Mixed: timeframes disagree, better to wait':`${n} of 4 timeframes say ${lead.toUpperCase()}${n>=3?', strong agreement':', moderate agreement'}`;
+    $('mtf').innerHTML=`<div class="tiles">${res.map(z=>`<div class="tile"><span>${z.tf}</span><b class="sigb sm ${z.r.side}">${z.r.side.toUpperCase()}</b><small>score ${z.r.t>0?'+':''}${z.r.t} of 4</small></div>`).join('')}</div><p class="verdict ${n>=3&&lead!=='wait'?lead:''}">${verdict}</p>`;
+  }catch(e){$('mtf').innerHTML='<p class="note">Could not load market data. Check your internet connection.</p>'}
+  try{
+    const d=await kl('1d',2),H=d.h[0],L=d.l[0],C=d.c[0],now=d.c[1],Pp=(H+L+C)/3;
+    const lv=[['R3',H+2*(Pp-L)],['R2',Pp+(H-L)],['R1',2*Pp-L],['Pivot',Pp],['S1',2*Pp-H],['S2',Pp-(H-L)],['S3',L-2*(H-Pp)]];
+    let rows='',placed=false;
+    lv.forEach(([nm,v])=>{if(!placed&&now>=v){rows+=nowRow(now);placed=true}
+      rows+=`<tr class="${nm[0]==='R'?'r':nm[0]==='S'?'s':'p'}"><td>${nm}</td><td class="num">${v.toFixed(2)}</td><td class="num">${v-now>=0?'+':'−'}${Math.abs(v-now).toFixed(2)}</td></tr>`});
+    if(!placed)rows+=nowRow(now);
+    $('piv').innerHTML=`<table class="pv"><thead><tr><th>Level</th><th class="num">Price</th><th class="num">Distance</th></tr></thead><tbody>${rows}</tbody></table><p class="note">Classic pivots from yesterday's high ${H.toFixed(2)}, low ${L.toFixed(2)} and close ${C.toFixed(2)} (PAXG/USDT, UTC day). R = resistance, S = support. Broker prices can differ by a few dollars, so use the distances.</p>`;
+  }catch(e){$('piv').innerHTML='<p class="note">Could not load levels. Check your internet connection.</p>'}
+  xBusy=false;clearTimeout(xTimer);xTimer=setTimeout(loadExtra,60000);
+}
+
+/* ---- Trade journal (saved on this phone) ---- */
+const JK='goldlive-journal-v1';let J=[];
+try{J=(JSON.parse(localStorage.getItem(JK)||'[]')||[]).filter(t=>t&&isFinite(t.e)&&isFinite(t.x)&&isFinite(t.l)&&isFinite(t.t)).map(t=>({id:String(t.id),s:t.s==='sell'?'sell':'buy',l:+t.l,e:+t.e,x:+t.x,t:+t.t,n:String(t.n||'')}))}catch(e){J=[]}
+const jSave=()=>{try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jpl=t=>(t.s==='buy'?t.x-t.e:t.e-t.x)*100*t.l;
+const sgm=v=>(v>=0?'+':'')+money(v);
+let jSide='buy';
+function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function renderJ(){
+  const pls=J.map(jpl),wins=pls.filter(v=>v>0),loss=pls.filter(v=>v<0),net=pls.reduce((a,b)=>a+b,0),gw=wins.reduce((a,b)=>a+b,0),gl=-loss.reduce((a,b)=>a+b,0),has=J.length>0;
+  const st=[['Trades',J.length],['Win rate',has?Math.round(wins.length/J.length*100)+'%':'—'],['Net P/L',has?sgm(net):'—',net>=0?'up':'dn'],['Profit factor',gl?(gw/gl).toFixed(2):(gw?'No losses':'—')],
+    ['Average win',wins.length?money(gw/wins.length):'—','up'],['Average loss',loss.length?money(-gl/loss.length):'—','dn'],['Best trade',has?sgm(Math.max(...pls)):'—'],['Worst trade',has?sgm(Math.min(...pls)):'—']];
+  $('jStats').innerHTML=st.map(([k,v,c])=>`<div><span>${k}</span><b class="${has&&c?c:''}">${v}</b></div>`).join('');
+  $('jList').innerHTML=has?J.slice().sort((a,b)=>b.t-a.t).map(t=>{const v=jpl(t);
+    return `<div class="jrow"><div><b class="${t.s==='buy'?'tb':'ts'}">${t.s==='buy'?'Buy':'Sell'}</b> ${t.l.toFixed(2)} lot · ${t.e.toFixed(2)} → ${t.x.toFixed(2)}<small>${new Date(t.t).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}${t.n?' · '+esc(t.n):''}</small></div><div class="jr"><b class="${v>=0?'up':'dn'}">${sgm(v)}</b><button class="x" data-del="${esc(t.id)}">Delete</button></div></div>`}).join('')
+    :'<p class="note">No trades yet. Add your first trade above to start tracking your results.</p>';
+}
+$('jDate').value=nowLocal();
+$('jSide').addEventListener('click',e=>{const b=e.target.closest('[data-side]');if(!b)return;jSide=b.dataset.side;$('jSide').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+$('jAdd').addEventListener('click',()=>{const l=num('jLots'),en=num('jEnt'),ex=num('jExt');
+  if(!(l>0)||!(en>0)||!(ex>0)){$('jErr').textContent='Enter lots, entry price and exit price.';return}
+  $('jErr').textContent='';
+  J.push({id:String(Date.now())+String(Math.floor(Math.random()*1e4)),s:jSide,l,e:en,x:ex,t:Date.parse($('jDate').value)||Date.now(),n:$('jNote').value.trim().slice(0,120)});
+  jSave();$('jEnt').value='';$('jExt').value='';$('jNote').value='';$('jDate').value=nowLocal();renderJ()});
+['jLots','jEnt','jExt'].forEach(id=>$(id).addEventListener('input',()=>{$('jErr').textContent=''}));
+$('jList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Delete'}},3000);return}
+  J=J.filter(t=>t.id!==b.dataset.del);jSave();renderJ()});
+$('jCopy').addEventListener('click',async()=>{const b=$('jCopy');
+  const csv=['date,side,lots,entry,exit,profit,note'].concat(J.map(t=>[new Date(t.t).toISOString(),t.s,t.l,t.e,t.x,jpl(t).toFixed(2),'"'+t.n.replace(/"/g,'""')+'"'].join(','))).join('\n');
+  try{await navigator.clipboard.writeText(csv);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}
+  setTimeout(()=>{b.textContent='Copy CSV'},2000)});
+renderJ();}
 </script>
 </body>
 </html>
