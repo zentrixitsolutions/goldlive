@@ -85,6 +85,15 @@
   .x{min-height:32px;padding:0 10px;border:1px solid var(--line);background:transparent;border-radius:6px;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
   .ghost.sm{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
   .tb{color:#6b95ff}.ts{color:var(--dn)}
+  .best{border:1px solid rgba(212,167,58,.45);background:rgba(212,167,58,.07);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:grid;gap:2px}
+  .best span{font-size:12px;color:var(--muted)}.best b{font-size:15px}.best small{font-size:13px;color:var(--muted)}
+  .best em{font-style:normal;font-size:13px;color:var(--gold);font-weight:600}.best .ghost{justify-self:start;margin-top:6px}
+  .lot{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:14px}.lot small{color:var(--muted)}
+  h3.sub{font-size:15px;margin:16px 0 6px}
+  .hist{list-style:none;margin:0;padding:0;font-size:14px}
+  .hist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #1b1f26}
+  .hist span{color:var(--muted);font-size:13px}.hist em{font-style:normal;font-size:13px;min-width:78px;text-align:right}
+  .hist em.win{color:var(--up)}.hist em.loss{color:var(--dn)}.hist em.open{color:var(--gold)}.hist em.expired{color:var(--muted)}
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
 </style>
 </head>
@@ -113,6 +122,7 @@
           <div class="ph"><h2 style="margin:0">Next move estimate</h2>
             <div class="tfp" id="ptf"><button data-tf="5m">5m</button><button data-tf="15m" class="on">15m</button><button data-tf="1h">1h</button></div></div>
           <div class="tfp mode" id="pmode"><button data-m="safe" class="on">High win rate</button><button data-m="normal">Big target</button></div>
+          <div class="tfp mode" id="pflt"><button data-f="1" class="on">4h trend filter on</button><button data-f="0">Filter off</button></div>
           <div id="pred"><p class="note">Loading market data…</p></div>
         </div>
         <div class="card">
@@ -172,7 +182,7 @@
           <div class="coin">Au</div>
           <div>
             <h2 style="margin:0">Gold Live</h2>
-            <p class="note" style="margin:2px 0 0">Version 1.7</p>
+            <p class="note" style="margin:2px 0 0">Version 1.8</p>
             <p style="margin:8px 0 0">Developed by <b class="gold">Zentrix IT Solutions</b></p>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
           </div>
@@ -182,7 +192,7 @@
     </section>
     <section class="view" id="v-journal">
       <div class="pad">
-        <div class="card"><h2>Trade journal</h2><div class="stats" id="jStats"></div></div>
+        <div class="card"><h2>Trade journal</h2><div class="stats" id="jStats"></div><div id="jCurve"></div></div>
         <div class="card">
           <h2>Add a trade</h2>
           <div class="seg" id="jSide"><button data-side="buy" class="on">Buy</button><button data-side="sell">Sell</button></div>
@@ -297,7 +307,7 @@ function plCalc(){
   const o=$('plOut');o.textContent=(pl>0?'+':'')+money(pl);o.className=pl>0?'up':pl<0?'dn':'';
   $('mgOut').textContent=money(e*100*lots/lev);$('pipOut').textContent=(diff*10).toFixed(1);$('perOut').textContent=money(100*lots);
 }
-['bal','risk','sld'].forEach(id=>$(id).addEventListener('input',lotCalc));
+['bal','risk','sld'].forEach(id=>$(id).addEventListener('input',()=>{lotCalc();if(typeof P!=='undefined'&&P.cache)renderPred()}));
 ['lots','ent','ext','lev'].forEach(id=>$(id).addEventListener('input',plCalc));
 $('side').addEventListener('click',e=>{const b=e.target.closest('[data-side]');if(!b)return;side=b.dataset.side;
   $('side').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));plCalc()});
@@ -305,8 +315,9 @@ lotCalc();plCalc();
 $('yr').textContent=new Date().getFullYear();
 
 /* ---- Next move estimate (indicator based; uses PAXG/USDT from Binance, which tracks the gold price) ---- */
-const P={tf:'15m',m:'safe',busy:false,timer:null};
-const MODES={safe:{tp:0.6,sl:1.4},normal:{tp:1.5,sl:1}};
+const P={tf:'15m',m:'safe',f:1,busy:false,timer:null,cache:null,at:0};
+const MODES={safe:{tp:0.6,sl:1.4,name:'High win rate'},normal:{tp:1.5,sl:1,name:'Big target'}};
+const TF3=['5m','15m','1h'];
 const emaA=(a,n)=>{const k=2/(n+1);let e=a[0];return a.map((v,i)=>e=i?v*k+e*(1-k):v)};
 function rsiA(c,n=14){const o=new Array(c.length).fill(50);let g=0,l=0;for(let i=1;i<c.length;i++){const d=c[i]-c[i-1],G=Math.max(d,0),L=Math.max(-d,0);
   if(i<=n){g+=G/n;l+=L/n}else{g=(g*(n-1)+G)/n;l=(l*(n-1)+L)/n}if(i>=n)o[i]=100-100/(1+g/(l||1e-9))}return o}
@@ -318,46 +329,82 @@ function score(i,x){const s=[];
   const r=x.rsi[i];
   s.push(r>72?[-1,`RSI ${r.toFixed(0)}: overbought, pullback risk`]:r<28?[1,`RSI ${r.toFixed(0)}: oversold, bounce chance`]:r>55?[1,`RSI ${r.toFixed(0)}: buyers in control`]:r<45?[-1,`RSI ${r.toFixed(0)}: sellers in control`]:[0,`RSI ${r.toFixed(0)}: neutral`]);
   const t=s.reduce((a,b)=>a+b[0],0);return{t,s,side:t>=3?'buy':t<=-3?'sell':'wait'}}
-function backtest(x,h,l,M){let w=0,ls=0,net=0;const n=x.c.length;
-  for(let i=60;i<n-2;i++){const r=score(i,x);if(r.side==='wait')continue;
+function trendMap(t,t4,x4){const H4=4*3600e3,out=new Array(t.length).fill(0);let j=-1;
+  for(let i=0;i<t.length;i++){while(j+1<t4.length&&t4[j+1]+H4<=t[i])j++;out[i]=j<50?0:(x4.e20[j]>x4.e50[j]?1:-1)}return out}
+const sessOf=ms=>{const h=new Date(ms).getUTCHours();return h<7?'Asia':h<13?'London':h<21?'New York':'Late US'};
+function backtest(x,h,l,t,M,tr){const o={w:0,ls:0,net:0,gw:0,gl:0,list:[],sess:{}},n=x.c.length;
+  for(let i=60;i<n-1;i++){const r=score(i,x);if(r.side==='wait')continue;
+    if(tr&&tr[i]!==(r.side==='buy'?1:-1))continue;
     const e=x.c[i],a=x.atr[i],tp=r.side==='buy'?e+M.tp*a:e-M.tp*a,sl=r.side==='buy'?e-M.sl*a:e+M.sl*a;let j=i+1,res=0;
     for(;j<Math.min(n,i+49);j++){const hitTP=r.side==='buy'?h[j]>=tp:l[j]<=tp,hitSL=r.side==='buy'?l[j]<=sl:h[j]>=sl;
       if(hitSL){res=-1;break}if(hitTP){res=1;break}}
-    if(res===1){w++;net+=M.tp*a}else if(res===-1){ls++;net-=M.sl*a}if(res)i=j}
-  return{w,ls,net}}
+    const k=sessOf(t[i]),S=o.sess[k]||(o.sess[k]={w:0,l:0,net:0});
+    if(res===1){o.w++;o.net+=M.tp*a;o.gw+=M.tp*a;S.w++;S.net+=M.tp*a}
+    else if(res===-1){o.ls++;o.net-=M.sl*a;o.gl+=M.sl*a;S.l++;S.net-=M.sl*a}
+    o.list.push({t:t[i],side:r.side,res:res===1?'win':res===-1?'loss':(j>=n?'open':'expired')});
+    i=j}
+  return o}
+function bestSetup(){let best=null;
+  for(const tf of TF3)for(const m of ['safe','normal'])for(const f of [1,0]){const C=P.cache[tf],b=backtest(C.x,C.d.h,C.d.l,C.d.t,MODES[m],f?C.tr:null),tot=b.w+b.ls;
+    if(tot<8||b.net<=0)continue;const pf=b.gl?b.gw/b.gl:99;
+    if(!best||pf>best.pf||(pf===best.pf&&b.net>best.net))best={tf,m,f,pf,net:b.net,w:b.w,ls:b.ls}}
+  return best}
 async function loadPred(){
-  if(P.busy)return;P.busy=true;const box=$('pred');
+  if(P.busy)return;P.busy=true;
   try{
-    const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=${P.tf}&limit=600`);
-    if(!r.ok)throw new Error('http');const k=await r.json();
-    const c=k.map(v=>+v[4]),h=k.map(v=>+v[2]),l=k.map(v=>+v[3]);
-    const e12=emaA(c,12),e26=emaA(c,26),macd=c.map((_,i)=>e12[i]-e26[i]),sig=emaA(macd,9);
-    const x={c,e20:emaA(c,20),e50:emaA(c,50),rsi:rsiA(c),atr:atrA(h,l,c),hist:macd.map((m,i)=>m-sig[i])};
-    const i=c.length-2,res=score(i,x),a=x.atr[i],M=MODES[P.m],bt=backtest(x,h,l,M),tot=bt.w+bt.ls,pct=tot?Math.round(bt.w/tot*100):0;
-    const tp=M.tp*a,sl=M.sl*a,conf=Math.round(Math.abs(res.t)/4*100);
-    const label={buy:'BUY',sell:'SELL',wait:'WAIT'}[res.side];
-    const usd=v=>'$'+v.toFixed(2),pips=v=>Math.round(v*10)+' pips';
-    box.innerHTML=`<div class="sig"><span class="sigb ${res.side}">${label}</span><span class="conf"><b>${conf}%</b>indicator agreement</span></div>
-      ${res.side==='wait'
-        ?`<p style="margin:0">No clear direction right now. Indicators disagree, so waiting is safer.</p><p class="note">Typical move per ${P.tf} candle: ${usd(a)} (${pips(a)})</p>`
-        :`<div class="res" style="margin-top:0;padding-top:0;border:0">
-           <div><span>Target</span><b class="up">${res.side==='buy'?'+':'−'}${usd(tp)}</b><span>${pips(tp)}</span></div>
-           <div><span>Stop loss</span><b class="dn">${res.side==='buy'?'−':'+'}${usd(sl)}</b><span>${pips(sl)}</span></div></div>
-         <p class="note">From the current price, within the next few hours on the ${P.tf} chart. Risk:reward ${M.tp>=M.sl?'1 : '+(M.tp/M.sl).toFixed(1):(M.sl/M.tp).toFixed(1)+' : 1'}</p>`}
-      <ul class="why">${res.s.map(([v,t])=>`<li><i class="${v>0?'up':v<0?'dn':''}">${v>0?'▲':v<0?'▼':'•'}</i>${t}</li>`).join('')}</ul>
-      <div class="bt">Past signals on this timeframe (last 600 candles): <b class="${pct>=50?'up':'dn'}">${bt.w} hit target, ${bt.ls} hit stop loss</b>${tot?` (${pct}% win rate)`:''}<br>Net result: <b class="${bt.net>=0?'up':'dn'}">${bt.net>=0?'+':'−'}${Math.round(Math.abs(bt.net)*10)} pips</b> (≈ ${bt.net>=0?'+':'−'}${usd(Math.abs(bt.net))} at 0.01 lot, before spread)</div>
-      <p class="note">Updated ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}. Based on PAXG/USDT, which tracks the gold price; broker prices can differ by a few dollars, so use the distances, not exact prices. This is an estimate, not financial advice. No signal is right every time.</p>`;
-  }catch(e){box.innerHTML='<p class="note">Could not load market data. Check your internet connection and try again.</p>'}
+    if(!P.cache||Date.now()-P.at>55000){
+      const r=await Promise.all([...TF3.map(tf=>kl(tf,600)),kl('4h',300)]),d4=r[3],x4=build(d4),c={};
+      TF3.forEach((tf,k)=>{const d=r[k];c[tf]={d,x:build(d),tr:trendMap(d.t,d4.t,x4)}});P.cache=c;P.at=Date.now()}
+    renderPred();
+  }catch(e){$('pred').innerHTML='<p class="note">Could not load market data. Check your internet connection and try again.</p>'}
   P.busy=false;clearTimeout(P.timer);P.timer=setTimeout(loadPred,60000);
 }
-$('pmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;P.m=b.dataset.m;
-  $('pmode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));loadPred()});
+const usd=v=>'$'+v.toFixed(2),pips=v=>Math.round(v*10)+' pips',sgp=v=>(v>=0?'+':'−')+Math.round(Math.abs(v)*10)+' pips';
+const lh=h=>new Date(Date.UTC(2026,0,1,h)).toLocaleTimeString([], {hour:'numeric'});
+function syncBtns(){$('ptf').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tf===P.tf));
+  $('pmode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===P.m));
+  $('pflt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.f===P.f))}
+function renderPred(){
+  const C=P.cache[P.tf],x=C.x,M=MODES[P.m],i=x.c.length-2,raw=score(i,x),a=x.atr[i],t4=C.tr[i];
+  let side=raw.side,skip='';
+  if(P.f&&side!=='wait'&&t4!==(side==='buy'?1:-1)){skip=`${side.toUpperCase()} signal skipped: the 4h trend is ${t4>0?'up':t4<0?'down':'unclear'}.`;side='wait'}
+  const bt=backtest(x,C.d.h,C.d.l,C.d.t,M,P.f?C.tr:null),tot=bt.w+bt.ls,pct=tot?Math.round(bt.w/tot*100):0;
+  const tp=M.tp*a,sl=M.sl*a,conf=Math.round(Math.abs(raw.t)/4*100),label={buy:'BUY',sell:'SELL',wait:'WAIT'}[side];
+  const bal=num('bal'),rk=num('risk'),riskAmt=bal*rk/100,lot=Math.floor(riskAmt/(sl*100)*100+1e-9)/100;
+  const B=bestSetup(),same=B&&B.tf===P.tf&&B.m===P.m&&B.f===P.f;
+  const reasons=raw.s.concat([[t4,`4h trend is ${t4>0?'up':t4<0?'down':'unclear'}`]]);
+  const SES=[['Asia',0,7],['London',7,13],['New York',13,21],['Late US',21,24]];
+  $('pred').innerHTML=`
+    <div class="best">${B?`<span>Best setup right now (highest profit factor on recent data)</span><b>${B.tf} · ${MODES[B.m].name} · ${B.f?'4h filter on':'filter off'}</b><small>${B.w} wins, ${B.ls} losses · net ${sgp(B.net)} · profit factor ${B.pf>=99?'no losses':B.pf.toFixed(2)}</small>${same?'<em>You are using this setup</em>':`<button class="ghost sm" data-use="${B.tf}|${B.m}|${B.f}">Use this setup</button>`}`
+      :'<span>Best setup right now</span><b class="dn">No setup is profitable on recent data. Staying out is the safer choice.</b>'}</div>
+    <div class="sig"><span class="sigb ${side}">${label}</span><span class="conf"><b>${conf}%</b>indicator agreement</span></div>
+    ${side==='wait'
+      ?`<p style="margin:0">${skip||'No clear direction right now. Indicators disagree, so waiting is safer.'}</p><p class="note">Typical move per ${P.tf} candle: ${usd(a)} (${pips(a)})</p>`
+      :`<div class="res" style="margin-top:0;padding-top:0;border:0">
+         <div><span>Target (price ${side==='buy'?'up':'down'})</span><b class="up">${usd(tp)}</b><span>${pips(tp)}</span></div>
+         <div><span>Stop loss (price ${side==='buy'?'down':'up'})</span><b class="dn">${usd(sl)}</b><span>${pips(sl)}</span></div></div>
+       <p class="note">From the current price, within the next few hours on the ${P.tf} chart.</p>
+       <p class="lot">${lot>=0.01?`Suggested lot: <b>${lot.toFixed(2)}</b> for ${money(bal)} balance at ${rk}% risk`:`Your ${rk}% risk on ${money(bal)} is too small for this stop. Even 0.01 lot would risk ${money(sl)}.`} <small>(change balance and risk in Tools)</small></p>`}
+    <ul class="why">${reasons.map(([v,t])=>`<li><i class="${v>0?'up':v<0?'dn':''}">${v>0?'▲':v<0?'▼':'•'}</i>${t}</li>`).join('')}</ul>
+    <div class="bt">Past signals with this setup (last 600 candles): <b>${bt.w} hit target, ${bt.ls} hit stop loss</b>${tot?` (${pct}% win rate)`:''}<br>Net result: <b class="${bt.net>=0?'up':'dn'}">${sgp(bt.net)}</b> (≈ ${bt.net>=0?'+':'−'}${usd(Math.abs(bt.net))} at 0.01 lot, before spread)</div>
+    <h3 class="sub">Last signals</h3>
+    ${bt.list.length?`<ul class="hist">${bt.list.slice(-10).reverse().map(z=>`<li><span>${new Date(z.t).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span><b class="${z.side==='buy'?'tb':'ts'}">${z.side.toUpperCase()}</b><em class="${z.res}">${{win:'Target hit',loss:'Stop loss',open:'Running',expired:'No result'}[z.res]}</em></li>`).join('')}</ul>`:'<p class="note">No signals in this period.</p>'}
+    <h3 class="sub">Best trading hours</h3>
+    <table class="pv"><thead><tr><th>Session (your time)</th><th class="num">Trades</th><th class="num">Win rate</th><th class="num">Net</th></tr></thead><tbody>${SES.map(([k,f,tt])=>{const S=bt.sess[k]||{w:0,l:0,net:0},n=S.w+S.l;
+      return `<tr><td>${k}<br><small style="color:var(--muted)">${lh(f)} – ${lh(tt%24)}</small></td><td class="num">${n}</td><td class="num">${n?Math.round(S.w/n*100)+'%':'—'}</td><td class="num ${S.net>=0?'up':'dn'}">${n?sgp(S.net):'—'}</td></tr>`}).join('')}</tbody></table>
+    <p class="note">Updated ${new Date(P.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}. Based on PAXG/USDT, which tracks the gold price; broker prices can differ by a few dollars, so use the distances, not exact prices. This is an estimate, not financial advice. No signal is right every time.</p>`;
+}
+const pick=(id,attr,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest(`[${attr}]`);if(!b)return;fn(b);syncBtns();P.cache?renderPred():loadPred()});
+pick('ptf','data-tf',b=>{P.tf=b.dataset.tf});
+pick('pmode','data-m',b=>{P.m=b.dataset.m});
+pick('pflt','data-f',b=>{P.f=+b.dataset.f});
+$('pred').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(!b)return;const [tf,m,f]=b.dataset.use.split('|');P.tf=tf;P.m=m;P.f=+f;syncBtns();renderPred()});
 $('ptf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;P.tf=b.dataset.tf;
   $('ptf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('pred').innerHTML='<p class="note">Loading market data…</p>';loadPred()});
 
 /* ---- All timeframes + daily pivot levels ---- */
 async function kl(tf,limit){const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=${tf}&limit=${limit}`);
-  if(!r.ok)throw new Error('http');const k=await r.json();return{h:k.map(v=>+v[2]),l:k.map(v=>+v[3]),c:k.map(v=>+v[4])}}
+  if(!r.ok)throw new Error('http');const k=await r.json();return{t:k.map(v=>+v[0]),h:k.map(v=>+v[2]),l:k.map(v=>+v[3]),c:k.map(v=>+v[4])}}
 function build(d){const c=d.c,e12=emaA(c,12),e26=emaA(c,26),macd=c.map((_,i)=>e12[i]-e26[i]),sg=emaA(macd,9);
   return{c,e20:emaA(c,20),e50:emaA(c,50),rsi:rsiA(c),atr:atrA(d.h,d.l,c),hist:macd.map((m,i)=>m-sg[i])}}
 const MTF=['5m','15m','1h','4h'];let xBusy=false,xTimer=null;
@@ -396,6 +443,10 @@ function renderJ(){
   const pls=J.map(jpl),wins=pls.filter(v=>v>0),loss=pls.filter(v=>v<0),net=pls.reduce((a,b)=>a+b,0),gw=wins.reduce((a,b)=>a+b,0),gl=-loss.reduce((a,b)=>a+b,0),has=J.length>0;
   const st=[['Trades',J.length],['Win rate',has?Math.round(wins.length/J.length*100)+'%':'—'],['Net P/L',has?sgm(net):'—',net>=0?'up':'dn'],['Profit factor',gl?(gw/gl).toFixed(2):(gw?'No losses':'—')],
     ['Average win',wins.length?money(gw/wins.length):'—','up'],['Average loss',loss.length?money(-gl/loss.length):'—','dn'],['Best trade',has?sgm(Math.max(...pls)):'—'],['Worst trade',has?sgm(Math.min(...pls)):'—']];
+  {const so=J.slice().sort((p,q)=>p.t-q.t);let cum=0;const pts=[0].concat(so.map(t=>cum+=jpl(t)));
+   if(pts.length>2){const mx=Math.max(...pts,0),mn=Math.min(...pts,0),W=300,Hh=90,yy=v=>8+(mx-v)/((mx-mn)||1)*(Hh-16),xx=k=>k/(pts.length-1)*W;
+     $('jCurve').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" style="width:100%;height:110px;display:block;margin-top:14px" role="img" aria-label="Account growth chart"><line x1="0" x2="${W}" y1="${yy(0)}" y2="${yy(0)}" stroke="#3a3f47" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><polyline points="${pts.map((v,k)=>xx(k).toFixed(1)+','+yy(v).toFixed(1)).join(' ')}" fill="none" stroke="${cum>=0?'#26a69a':'#ef5350'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><p class="note" style="margin-top:4px">Account growth, trade by trade</p>`}
+   else $('jCurve').innerHTML=''}
   $('jStats').innerHTML=st.map(([k,v,c])=>`<div><span>${k}</span><b class="${has&&c?c:''}">${v}</b></div>`).join('');
   $('jList').innerHTML=has?J.slice().sort((a,b)=>b.t-a.t).map(t=>{const v=jpl(t);
     return `<div class="jrow"><div><b class="${t.s==='buy'?'tb':'ts'}">${t.s==='buy'?'Buy':'Sell'}</b> ${t.l.toFixed(2)} lot · ${t.e.toFixed(2)} → ${t.x.toFixed(2)}<small>${new Date(t.t).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}${t.n?' · '+esc(t.n):''}</small></div><div class="jr"><b class="${v>=0?'up':'dn'}">${sgm(v)}</b><button class="x" data-del="${esc(t.id)}">Delete</button></div></div>`}).join('')
