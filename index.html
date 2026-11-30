@@ -94,18 +94,53 @@
   .hist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #1b1f26}
   .hist span{color:var(--muted);font-size:13px}.hist em{font-style:normal;font-size:13px;min-width:78px;text-align:right}
   .hist em.win{color:var(--up)}.hist em.loss{color:var(--dn)}.hist em.open{color:var(--gold)}.hist em.expired{color:var(--muted)}
+  html[data-theme=light]{--bg:#f5f6f8;--panel:#ffffff;--line:#e2e5ea;--ink:#14171c;--muted:#5f6670;--gold:#a87a14;--up:#0f8a7e;--dn:#d63a37}
+  html[data-theme=light] .sigb.wait,html[data-theme=light] .tabs span{background:#e9ecf0}
+  html[data-theme=light] .pv td,html[data-theme=light] .hist li{border-bottom-color:#eceef1}
+  html[data-theme=light] .dot{background:#c9cdd3}
+  html[data-theme=light] .tb,html[data-theme=light] .verdict.buy,html[data-theme=light] .sigb.buy{color:#2457e6}
+  body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  input,textarea{-webkit-user-select:text;user-select:text}
+  .top{position:relative}
+  .more{position:absolute;right:0;top:0;z-index:5;width:46px;height:46px;border:0;border-left:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+  .more svg{width:22px;height:22px;fill:currentColor}
+  .ctxbg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.25)}
+  .ctx{position:fixed;z-index:61;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  .ctx button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+  .ctx button:hover,.ctx button:active{background:var(--bg)}
+  .ctx svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .ctx hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+  .tst{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+  .tst.show{opacity:1}
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
 </style>
+<script>
+try{var th=localStorage.getItem('goldlive-theme');}catch(e){}
+document.documentElement.dataset.theme=(th==='light'?'light':'dark');
+document.querySelector('meta[name=theme-color]').setAttribute('content',th==='light'?'#f5f6f8':'#0f1115');
+</script>
 </head>
 <body>
-<div id="splash" style="position:fixed;inset:0;z-index:99;background:#0f1115;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .4s">
+<div id="splash" style="position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .4s">
   <div class="coin" style="width:72px;height:72px;font-size:24px">Au</div>
   <div style="font-size:22px;font-weight:700">Gold Live</div>
-  <div style="position:absolute;bottom:calc(32px + env(safe-area-inset-bottom));text-align:center;color:#8a919c;font-size:13px">Developed by<br><b style="color:#d4a73a;font-size:15px">Zentrix IT Solutions</b></div>
+  <div style="position:absolute;bottom:calc(32px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:13px">Developed by<br><b style="color:var(--gold);font-size:15px">Zentrix IT Solutions</b></div>
 </div>
 <div class="app">
 
-  <div class="tape" id="tape"></div>
+  <div class="top"><div class="tape" id="tape"></div><button class="more" id="moreBtn" aria-label="More options"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
+  <div class="ctxbg" id="ctxBg" hidden></div>
+  <div class="ctx" id="ctx" role="menu" hidden>
+    <button data-act="refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Refresh</button>
+    <button data-act="theme"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><span id="thLbl">Light mode</span></button>
+    <hr>
+    <button data-act="share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share app</button>
+    <button data-act="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy app link</button>
+    <hr>
+    <button data-act="journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6"/></svg>Add trade to journal</button>
+    <button data-act="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About Gold Live</button>
+  </div>
+  <div class="tst" id="tst" role="status" aria-live="polite"></div>
 
   <div class="views">
     <section class="view on" id="v-chart">
@@ -182,7 +217,7 @@
           <div class="coin">Au</div>
           <div>
             <h2 style="margin:0">Gold Live</h2>
-            <p class="note" style="margin:2px 0 0">Version 1.8</p>
+            <p class="note" style="margin:2px 0 0">Version 1.9</p>
             <p style="margin:8px 0 0">Developed by <b class="gold">Zentrix IT Solutions</b></p>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
           </div>
@@ -232,7 +267,7 @@
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 setTimeout(()=>{const sp=document.getElementById('splash');sp.style.opacity='0';setTimeout(()=>sp.remove(),450)},1600);
 {
-const SYM='OANDA:XAUUSD', TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Karachi';
+const TH=document.documentElement.dataset.theme==='light'?'light':'dark',SYM='OANDA:XAUUSD', TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Karachi';
 const BASE='https://s3.tradingview.com/external-embedding/embed-widget-';
 
 /* Insert an official TradingView widget into a box (loaded only when its tab is first opened) */
@@ -249,14 +284,14 @@ function widget(boxId,name,config,credit){
 
 const LOAD={
   chart(){
-    widget('info','single-quote',{symbol:SYM,width:'100%',locale:'en',colorTheme:'dark',isTransparent:true});
-    widget('chart','advanced-chart',{autosize:true,symbol:SYM,interval:'15',timezone:TZ,theme:'dark',style:'1',locale:'en',
-      backgroundColor:'#0f1115',gridColor:'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:true,
+    widget('info','single-quote',{symbol:SYM,width:'100%',locale:'en',colorTheme:TH,isTransparent:true});
+    widget('chart','advanced-chart',{autosize:true,symbol:SYM,interval:'15',timezone:TZ,theme:TH,style:'1',locale:'en',
+      backgroundColor:TH==='light'?'#ffffff':'#0f1115',gridColor:TH==='light'?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:true,
       hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA','STD;RSI'],support_host:'https://www.tradingview.com'},true);
   },
-  signal(){loadPred();loadExtra();widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:'dark'},true)},
-  news(){widget('news','timeline',{feedMode:'symbol',symbol:SYM,isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:'dark',locale:'en'},true)},
-  cal(){widget('cal','events',{colorTheme:'dark',isTransparent:true,width:'100%',height:'100%',locale:'en',importanceFilter:'0,1',countryFilter:'us,eu,gb,cn,jp'},true)},
+  signal(){loadPred();loadExtra();widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:TH},true)},
+  news(){widget('news','timeline',{feedMode:'symbol',symbol:SYM,isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:TH,locale:'en'},true)},
+  cal(){widget('cal','events',{colorTheme:TH,isTransparent:true,width:'100%',height:'100%',locale:'en',importanceFilter:'0,1',countryFilter:'us,eu,gb,cn,jp'},true)},
   tools(){},
   journal(){renderJ()}
 };
@@ -266,7 +301,7 @@ widget('tape','ticker-tape',{symbols:[
   {proName:'OANDA:XAUUSD',title:'Gold'},{proName:'OANDA:XAGUSD',title:'Silver'},{proName:'TVC:DXY',title:'Dollar index'},
   {proName:'TVC:US10Y',title:'US 10Y yield'},{proName:'TVC:USOIL',title:'Oil'},{proName:'OANDA:XAUEUR',title:'Gold / EUR'},
   {proName:'FOREXCOM:SPXUSD',title:'S&P 500'},{proName:'BITSTAMP:BTCUSD',title:'Bitcoin'}],
-  showSymbolLogo:true,isTransparent:true,displayMode:'adaptive',colorTheme:'dark',locale:'en'});
+  showSymbolLogo:true,isTransparent:true,displayMode:'adaptive',colorTheme:TH,locale:'en'});
 LOAD.chart();
 
 /* Bottom tabs */
@@ -467,7 +502,34 @@ $('jCopy').addEventListener('click',async()=>{const b=$('jCopy');
   const csv=['date,side,lots,entry,exit,profit,note'].concat(J.map(t=>[new Date(t.t).toISOString(),t.s,t.l,t.e,t.x,jpl(t).toFixed(2),'"'+t.n.replace(/"/g,'""')+'"'].join(','))).join('\n');
   try{await navigator.clipboard.writeText(csv);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}
   setTimeout(()=>{b.textContent='Copy CSV'},2000)});
-renderJ();}
+renderJ();
+
+/* ---- Options menu: ⋮ button, long press (phone) or right click (computer) ---- */
+const ctx=$('ctx'),ctxBg=$('ctxBg'),APP_URL=location.href.split('#')[0];
+$('thLbl').textContent=TH==='light'?'Dark mode':'Light mode';
+const tst=m=>{const t=$('tst');t.textContent=m;t.classList.add('show');clearTimeout(tst.h);tst.h=setTimeout(()=>t.classList.remove('show'),2200)};
+function openMenu(x,y){ctx.hidden=false;ctxBg.hidden=false;const w=ctx.offsetWidth,h=ctx.offsetHeight;
+  ctx.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';ctx.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px'}
+function closeMenu(){ctx.hidden=true;ctxBg.hidden=true}
+$('moreBtn').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();openMenu(r.right-230,r.bottom+6)});
+ctxBg.addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('input,textarea'))return;e.preventDefault();openMenu(e.clientX,e.clientY)});
+let lp=null;
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('input,textarea,select,button,a,.ctx'))return;
+  const t=e.touches[0],x=t.clientX,y=t.clientY;lp=setTimeout(()=>{lp=null;openMenu(x,y)},600)},{passive:true});
+['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(lp);lp=null},{passive:true}));
+const goTab=v=>{const b=document.querySelector(`nav.tabs button[data-v="${v}"]`);if(b)b.click()};
+ctx.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;closeMenu();
+  if(a==='refresh'){location.reload()}
+  else if(a==='theme'){try{localStorage.setItem('goldlive-theme',TH==='light'?'dark':'light')}catch(err){}location.reload()}
+  else if(a==='copy'){try{await navigator.clipboard.writeText(APP_URL);tst('App link copied')}catch(err){tst(APP_URL)}}
+  else if(a==='share'){if(navigator.share){try{await navigator.share({title:'Gold Live',text:'Live gold chart, signals and tools by Zentrix IT Solutions',url:APP_URL})}catch(err){}}
+    else{try{await navigator.clipboard.writeText(APP_URL);tst('App link copied')}catch(err){tst(APP_URL)}}}
+  else if(a==='journal'){goTab('journal');setTimeout(()=>{$('jEnt').focus()},150)}
+  else if(a==='about'){goTab('tools');setTimeout(()=>{const el=document.querySelector('.about');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},150)}
+});
+}
 </script>
 </body>
 </html>
