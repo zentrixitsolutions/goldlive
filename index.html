@@ -141,11 +141,17 @@
   .zbadge{display:inline-block;background:#0c0e14;border-radius:12px;padding:6px 10px;line-height:0}
   .zbadge img{display:block;height:auto}
   .appimg{border-radius:22%;display:block}
+  .symsw{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px 0}
+  .symsw button{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .symsw button i{width:12px;height:12px;border-radius:50%;flex:none}
+  .symsw button.on{border-color:var(--gold);color:var(--ink);background:rgba(212,167,58,.1)}
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
 </style>
 <script>
 try{var th=localStorage.getItem('goldlive-theme');}catch(e){}
 document.documentElement.dataset.theme=(th==='light'?'light':'dark');
+try{var sy=localStorage.getItem('goldlive-sym');}catch(e){}
+document.documentElement.dataset.sym=(sy==='silver'?'silver':'gold');
 document.querySelector('meta[name=theme-color]').setAttribute('content',th==='light'?'#f5f6f8':'#0f1115');
 </script>
 </head>
@@ -213,11 +219,17 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
 
   <div class="views">
     <section class="view on" id="v-chart">
+      <div class="symsw" id="symsw"><button data-s="gold"><i style="background:#d4a73a"></i>Gold · XAUUSD</button><button data-s="silver"><i style="background:#b8bec6"></i>Silver · XAGUSD</button></div>
       <div class="info" id="info"></div>
       <div class="chart" id="chart"></div>
     </section>
     <section class="view" id="v-signal">
       <div class="pad" style="padding-bottom:0">
+        <div class="card" id="silverNote" hidden>
+          <h2 style="margin:0 0 6px">Silver mode</h2>
+          <p style="margin:0">Gold Live's own estimates, ranges, patterns and levels are built for gold only. The TradingView technical rating below is live for silver.</p>
+          <button class="ghost sm" data-sym="gold" style="margin-top:12px">Switch to gold</button>
+        </div>
         <div class="card">
           <div class="ph"><h2 style="margin:0">All timeframes</h2></div>
           <div id="mtf"><p class="note">Loading market data…</p></div>
@@ -291,7 +303,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">Gold Live</h2>
-            <p class="note" style="margin:2px 0 0">Version 2.6</p>
+            <p class="note" style="margin:2px 0 0">Version 2.7</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
@@ -344,7 +356,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 setTimeout(()=>{const sp=document.getElementById('splash');sp.style.opacity='0';setTimeout(()=>sp.remove(),450)},1600);
 {
-const TH=document.documentElement.dataset.theme==='light'?'light':'dark',SYM='OANDA:XAUUSD', TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Karachi';
+const TH=document.documentElement.dataset.theme==='light'?'light':'dark',ASSET=document.documentElement.dataset.sym==='silver'?'silver':'gold',SYM=ASSET==='silver'?'OANDA:XAGUSD':'OANDA:XAUUSD', TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Karachi';
 const BASE='https://s3.tradingview.com/external-embedding/embed-widget-';
 
 /* Insert an official TradingView widget into a box (loaded only when its tab is first opened) */
@@ -366,7 +378,7 @@ const LOAD={
       backgroundColor:TH==='light'?'#ffffff':'#0f1115',gridColor:TH==='light'?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:false,
       hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA'],support_host:'https://www.tradingview.com'},true);
   },
-  signal(){loadPred();loadExtra();widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:TH},true)},
+  signal(){if(ASSET==='gold'){loadPred();loadExtra()}widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:TH},true)},
   news(){widget('news','timeline',{feedMode:'symbol',symbol:SYM,isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:TH,locale:'en'},true)},
   cal(){widget('cal','events',{colorTheme:TH,isTransparent:true,width:'100%',height:'100%',locale:'en',importanceFilter:'0,1',countryFilter:'us,eu,gb,cn,jp'},true)},
   tools(){},
@@ -617,6 +629,12 @@ $('jCopy').addEventListener('click',async()=>{const b=$('jCopy');
   try{await navigator.clipboard.writeText(csv);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}
   setTimeout(()=>{b.textContent='Copy CSV'},2000)});
 renderJ();
+/* ---- Gold / Silver switch ---- */
+$('symsw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===ASSET));
+if(ASSET==='silver'){document.querySelectorAll('#v-signal .pad > .card').forEach(c=>{c.hidden=c.id!=='silverNote'});}
+const setSym=v=>{if(v===ASSET)return;try{localStorage.setItem('goldlive-sym',v)}catch(err){}location.reload()};
+$('symsw').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSym(b.dataset.s)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sym]');if(b)setSym(b.dataset.sym)});
 
 /* ---- Options menu: ⋮ button, long press (phone) or right click (computer) ---- */
 const ctx=$('ctx'),ctxBg=$('ctxBg'),APP_URL=location.href.split('#')[0];
