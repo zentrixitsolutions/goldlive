@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Gold Live">
-<title>Gold Live</title>
+<meta name="apple-mobile-web-app-title" content="MarketPulse">
+<title>MarketPulse</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -141,8 +141,8 @@
   .zbadge{display:inline-block;background:#0c0e14;border-radius:12px;padding:6px 10px;line-height:0}
   .zbadge img{display:block;height:auto}
   .appimg{border-radius:22%;display:block}
-  .symsw{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px 0}
-  .symsw button{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .symsw{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 10px 0}
+  .symsw button{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 4px;white-space:nowrap}
   .symsw button i{width:12px;height:12px;border-radius:50%;flex:none}
   .symsw button.on{border-color:var(--gold);color:var(--ink);background:rgba(212,167,58,.1)}
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
@@ -151,14 +151,14 @@
 try{var th=localStorage.getItem('goldlive-theme');}catch(e){}
 document.documentElement.dataset.theme=(th==='light'?'light':'dark');
 try{var sy=localStorage.getItem('goldlive-sym');}catch(e){}
-document.documentElement.dataset.sym=(sy==='silver'?'silver':'gold');
+document.documentElement.dataset.sym=(['silver','btc','us100'].indexOf(sy)>=0?sy:'gold');
 document.querySelector('meta[name=theme-color]').setAttribute('content',th==='light'?'#f5f6f8':'#0f1115');
 </script>
 </head>
 <body>
 <div id="splash" style="position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s">
   <img class="appimg" src="icon-512.png" alt="" width="120" height="120">
-  <div style="font-size:24px;font-weight:700">Gold Live</div>
+  <span class="zbadge" style="padding:8px 12px"><img src="marketpulse-logo.png" alt="MarketPulse" width="260" height="55"></span>
   <div style="position:absolute;bottom:calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:13px">Developed by<span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="180" height="49"></span></div>
 </div>
 <div class="app">
@@ -176,7 +176,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
     <button data-act="journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6"/></svg>Add trade to journal</button>
     <button data-act="intro"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg>How to use</button>
     <button data-act="legal"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Disclaimer and privacy</button>
-    <button data-act="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About Gold Live</button>
+    <button data-act="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About MarketPulse</button>
   </div>
   <div class="tst" id="tst" role="status" aria-live="polite"></div>
 
@@ -197,19 +197,19 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
       <p class="note">Last updated: November 30, 2026</p>
       <h3>Disclaimer</h3>
       <ul>
-        <li>Gold Live is for information and education only. Nothing in this app is financial, investment or trading advice.</li>
-        <li>Trading gold (XAUUSD) with leverage is high risk. You can lose some or all of the money you trade with. Only trade money you can afford to lose.</li>
+        <li>MarketPulse is for information and education only. Nothing in this app is financial, investment or trading advice.</li>
+        <li>Trading gold, silver, crypto or indices with leverage is high risk. You can lose some or all of the money you trade with. Only trade money you can afford to lose.</li>
         <li>Signals, targets, stop losses, win rates and "best setup" results are estimates calculated from technical indicators on past data. Past results do not guarantee future results, and no signal is right every time.</li>
         <li>Signal prices come from PAXG/USDT, a token that tracks the gold price. Your broker's gold price can differ by a few dollars.</li>
-        <li>Gold Live is not a broker. It does not hold your money, place trades or connect to your trading account.</li>
+        <li>MarketPulse is not a broker. It does not hold your money, place trades or connect to your trading account.</li>
         <li>You are responsible for your own trading decisions. Zentrix IT Solutions is not liable for any loss arising from use of this app.</li>
       </ul>
       <h3>Privacy</h3>
       <ul>
-        <li>Gold Live has no sign-up and does not collect your name, email, phone number or location.</li>
+        <li>MarketPulse has no sign-up and does not collect your name, email, phone number or location.</li>
         <li>Your trade journal, theme and calculator settings are saved only on your own device. They are never sent to us. Clearing your browser data or removing the app deletes them.</li>
         <li>To show live data, the app loads content from TradingView (charts, quotes, news, calendar and technical ratings) and Binance public market data (prices for signals). These services receive standard technical information, such as your IP address, under their own privacy policies.</li>
-        <li>Gold Live shows no ads. It counts visits anonymously with Cloudflare Web Analytics, which uses no cookies and does not track individual visitors. This tells us only how many people use the app, from which countries and on which devices.</li>
+        <li>MarketPulse shows no ads. It counts visits anonymously with Cloudflare Web Analytics, which uses no cookies and does not track individual visitors. This tells us only how many people use the app, from which countries and on which devices.</li>
       </ul>
       <h3>Third-party data</h3>
       <p>Market data, charts and news are provided by TradingView. Signal calculations use Binance public market data. Visit counts use Cloudflare Web Analytics. These providers are not affiliated with Zentrix IT Solutions.</p>
@@ -219,15 +219,15 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
 
   <div class="views">
     <section class="view on" id="v-chart">
-      <div class="symsw" id="symsw"><button data-s="gold"><i style="background:#d4a73a"></i>Gold · XAUUSD</button><button data-s="silver"><i style="background:#b8bec6"></i>Silver · XAGUSD</button></div>
+      <div class="symsw" id="symsw"><button data-s="gold"><i style="background:#d4a73a"></i>Gold</button><button data-s="silver"><i style="background:#b8bec6"></i>Silver</button><button data-s="btc"><i style="background:#f7931a"></i>BTC</button><button data-s="us100"><i style="background:#2962ff"></i>US100</button></div>
       <div class="info" id="info"></div>
       <div class="chart" id="chart"></div>
     </section>
     <section class="view" id="v-signal">
       <div class="pad" style="padding-bottom:0">
         <div class="card" id="silverNote" hidden>
-          <h2 style="margin:0 0 6px">Silver mode</h2>
-          <p style="margin:0">Gold Live's own estimates, ranges, patterns and levels are built for gold only. The TradingView technical rating below is live for silver.</p>
+          <h2 style="margin:0 0 6px" id="altT">Silver mode</h2>
+          <p style="margin:0" id="altP">MarketPulse's own estimates, ranges, patterns and levels are built for gold only.</p>
           <button class="ghost sm" data-sym="gold" style="margin-top:12px">Switch to gold</button>
         </div>
         <div class="card">
@@ -302,8 +302,8 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
         <div class="card about">
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
-            <h2 style="margin:0">Gold Live</h2>
-            <p class="note" style="margin:2px 0 0">Version 2.7</p>
+            <h2 style="margin:0">MarketPulse</h2>
+            <p class="note" style="margin:2px 0 0">Version 3.1</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
@@ -356,7 +356,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 setTimeout(()=>{const sp=document.getElementById('splash');sp.style.opacity='0';setTimeout(()=>sp.remove(),450)},1600);
 {
-const TH=document.documentElement.dataset.theme==='light'?'light':'dark',ASSET=document.documentElement.dataset.sym==='silver'?'silver':'gold',SYM=ASSET==='silver'?'OANDA:XAGUSD':'OANDA:XAUUSD', TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Karachi';
+const TH=document.documentElement.dataset.theme==='light'?'light':'dark',ASSETS={gold:['OANDA:XAUUSD','Gold'],silver:['OANDA:XAGUSD','Silver'],btc:['BITSTAMP:BTCUSD','Bitcoin'],us100:['FOREXCOM:NSXUSD','US100 (Nasdaq 100)']},ASSET=ASSETS[document.documentElement.dataset.sym]?document.documentElement.dataset.sym:'gold',SYM=ASSETS[ASSET][0], TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Karachi';
 const BASE='https://s3.tradingview.com/external-embedding/embed-widget-';
 
 /* Insert an official TradingView widget into a box (loaded only when its tab is first opened) */
@@ -511,8 +511,8 @@ function renderPred(){
   {const pt=patterns(C.d,x,12).slice(0,5);
    $('pat').innerHTML=`<h2 style="margin:0 0 6px">Candle patterns (${P.tf})</h2>${pt.length?`<ul class="hist pat">${pt.map(z=>`<li><div><b class="${z.b}">${z.n}${z.last?'<span class="tag">Latest candle</span>':''}</b><small>${z.m}</small></div><span>${new Date(z.t).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span></li>`).join('')}</ul>`:'<p class="note">No clear pattern in the last 12 candles.</p>'}<p class="note">Patterns are stronger near support or resistance and when they agree with the signal above.</p>`}
   P.share=side==='wait'
-    ?`Gold Live (${P.tf}, ${M.name}): no clear signal right now. WAIT.`
-    :`Gold Live signal: ${label} gold (XAUUSD)\nTimeframe ${P.tf}, ${M.name}${P.f?', 4h trend filter on':''}\nTarget: ${usd(tp)} (${pips(tp)}) · Stop loss: ${usd(sl)} (${pips(sl)})\nPast record: ${bt.w} wins, ${bt.ls} losses, net ${sgp(bt.net)}`;
+    ?`MarketPulse (${P.tf}, ${M.name}): no clear signal right now. WAIT.`
+    :`MarketPulse signal: ${label} gold (XAUUSD)\nTimeframe ${P.tf}, ${M.name}${P.f?', 4h trend filter on':''}\nTarget: ${usd(tp)} (${pips(tp)}) · Stop loss: ${usd(sl)} (${pips(sl)})\nPast record: ${bt.w} wins, ${bt.ls} losses, net ${sgp(bt.net)}`;
   $('pred').innerHTML=`
     <div class="best">${B?`<span>Best setup right now (highest profit factor on recent data)</span><b>${B.tf} · ${MODES[B.m].name} · ${B.f?'4h filter on':'filter off'}</b><small>${B.w} wins, ${B.ls} losses · net ${sgp(B.net)} · profit factor ${B.pf>=99?'no losses':B.pf.toFixed(2)}</small>${same?'<em>You are using this setup</em>':`<button class="ghost sm" data-use="${B.tf}|${B.m}|${B.f}">Use this setup</button>`}`
       :'<span>Best setup right now</span><b class="dn">No setup is profitable on recent data. Staying out is the safer choice.</b>'}</div>
@@ -540,7 +540,7 @@ pick('pmode','data-m',b=>{P.m=b.dataset.m});
 pick('pflt','data-f',b=>{P.f=+b.dataset.f});
 $('pred').addEventListener('click',async e=>{if(e.target.closest('[data-share]')){
     const txt=P.share+'\nEstimate only, not financial advice.\nGet the free app: '+location.href.split('#')[0];
-    if(navigator.share){try{await navigator.share({title:'Gold Live signal',text:txt})}catch(err){}}
+    if(navigator.share){try{await navigator.share({title:'MarketPulse signal',text:txt})}catch(err){}}
     else{try{await navigator.clipboard.writeText(txt);tst('Signal copied')}catch(err){}}
     return}
   const b=e.target.closest('[data-use]');if(!b)return;const [tf,m,f]=b.dataset.use.split('|');P.tf=tf;P.m=m;P.f=+f;syncBtns();renderPred()});
@@ -631,7 +631,8 @@ $('jCopy').addEventListener('click',async()=>{const b=$('jCopy');
 renderJ();
 /* ---- Gold / Silver switch ---- */
 $('symsw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===ASSET));
-if(ASSET==='silver'){document.querySelectorAll('#v-signal .pad > .card').forEach(c=>{c.hidden=c.id!=='silverNote'});}
+if(ASSET!=='gold'){const nm=ASSETS[ASSET][1];document.querySelectorAll('#v-signal .pad > .card').forEach(c=>{c.hidden=c.id!=='silverNote'});
+  $('altT').textContent=nm+' mode';$('altP').textContent=`MarketPulse's own estimates, ranges, patterns and levels are built for gold only. The TradingView technical rating below is live for ${nm}.`}
 const setSym=v=>{if(v===ASSET)return;try{localStorage.setItem('goldlive-sym',v)}catch(err){}location.reload()};
 $('symsw').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSym(b.dataset.s)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sym]');if(b)setSym(b.dataset.sym)});
@@ -653,7 +654,7 @@ document.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.clo
 ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(lp);lp=null},{passive:true}));
 /* ---- How to use (shown once), disclaimer page, offline notice ---- */
 const SL=[
-  {i:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 15l3-4 2 2 3-5"/></svg>',t:'Welcome to Gold Live',p:'Live gold (XAUUSD) chart, news, economic calendar, signals and trading tools in one app. Developed by Zentrix IT Solutions.'},
+  {i:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 15l3-4 2 2 3-5"/></svg>',t:'Welcome to MarketPulse',p:'Live charts for gold, silver, Bitcoin and US100, with news, economic calendar, gold signals and trading tools in one app. Developed by Zentrix IT Solutions.'},
   {i:'<svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-6"/></svg>',t:'Read the Signal tab',p:'Start with "All timeframes" and "Best setup right now". Trust a setup only when its net result is positive. The 4h trend filter skips trades against the bigger trend.'},
   {i:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>',t:'Plan and track your trades',p:'Use Tools for lot size, profit and market sessions. Log every trade in Journal to see your real win rate and account growth. Long press anywhere for more options.'},
   {i:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg>',t:'Trade safely',p:'Signals are estimates, not guarantees. Risk only 1 to 2% of your balance per trade, use a stop loss, and practise on a demo account first.'}];
@@ -683,7 +684,7 @@ ctx.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if
   if(a==='refresh'){location.reload()}
   else if(a==='theme'){try{localStorage.setItem('goldlive-theme',TH==='light'?'dark':'light')}catch(err){}location.reload()}
   else if(a==='copy'){try{await navigator.clipboard.writeText(APP_URL);tst('App link copied')}catch(err){tst(APP_URL)}}
-  else if(a==='share'){if(navigator.share){try{await navigator.share({title:'Gold Live',text:'Live gold chart, signals and tools by Zentrix IT Solutions',url:APP_URL})}catch(err){}}
+  else if(a==='share'){if(navigator.share){try{await navigator.share({title:'MarketPulse',text:'Live gold, silver, Bitcoin and US100 charts, signals and tools by Zentrix IT Solutions',url:APP_URL})}catch(err){}}
     else{try{await navigator.clipboard.writeText(APP_URL);tst('App link copied')}catch(err){tst(APP_URL)}}}
   else if(a==='intro'){showIntro()}
   else if(a==='legal'){openSheet('legal')}

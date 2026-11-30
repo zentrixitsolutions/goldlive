@@ -1,5 +1,5 @@
-const CACHE='goldlive-v16';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.json','icon-192.png','icon-512.png','zentrix-logo.png'])));self.skipWaiting()});
+const CACHE='goldlive-v19';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.json','icon-192.png','icon-512.png','zentrix-logo.png','marketpulse-logo.png'])));self.skipWaiting()});
 self.addEventListener('activate',e=>self.clients.claim());
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
