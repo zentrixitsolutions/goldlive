@@ -16,7 +16,7 @@
   :root{--bg:#0f1115;--panel:#161a20;--line:#262b33;--ink:#e6e8eb;--muted:#8a919c;--gold:#d4a73a;--up:#26a69a;--dn:#ef5350}
   *{box-sizing:border-box;min-width:0}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-variant-numeric:tabular-nums}
-  .app{display:flex;flex-direction:column;height:100%;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .app{display:flex;flex-direction:column;height:100%;height:var(--appH,100dvh);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
   .tape{flex:none;height:46px;border-bottom:1px solid var(--line);overflow:hidden}
   .views{flex:1;position:relative;overflow:hidden}
   .view{position:absolute;inset:0;display:flex;flex-direction:column;overflow:auto;visibility:hidden;pointer-events:none;z-index:0}
@@ -173,6 +173,15 @@
 try{var th=localStorage.getItem('goldlive-theme');}catch(e){}
 document.documentElement.dataset.theme=(th==='light'?'light':'dark');
 try{var sy=localStorage.getItem('goldlive-sym');}catch(e){}
+/* Keep the app height fixed while a finger is on the screen, so the chart is not rebuilt mid-drag when the browser bar hides */
+(function(){var d=document.documentElement,touching=false,t=null,lastW=0;
+function setH(){d.style.setProperty('--appH',window.innerHeight+'px');lastW=window.innerWidth}
+setH();
+addEventListener('touchstart',function(){touching=true;clearTimeout(t)},{passive:true,capture:true});
+addEventListener('touchend',function(){touching=false},{passive:true,capture:true});
+addEventListener('blur',function(){touching=false});
+addEventListener('resize',function(){clearTimeout(t);if(window.innerWidth!==lastW){setH();return}t=setTimeout(function(){if(!touching)setH()},1200)});
+addEventListener('orientationchange',function(){setTimeout(setH,300)});})();
 document.documentElement.dataset.sym=(['silver','btc','us100'].indexOf(sy)>=0?sy:'gold');
 document.querySelector('meta[name=theme-color]').setAttribute('content',th==='light'?'#f5f6f8':'#0f1115');
 </script>
@@ -326,7 +335,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">MarketPulse</h2>
-            <p class="note" style="margin:2px 0 0">Version 3.3</p>
+            <p class="note" style="margin:2px 0 0">Version 3.4</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
