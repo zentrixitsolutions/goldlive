@@ -19,8 +19,8 @@
   .app{display:flex;flex-direction:column;height:100%;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
   .tape{flex:none;height:46px;border-bottom:1px solid var(--line);overflow:hidden}
   .views{flex:1;position:relative;overflow:hidden}
-  .view{position:absolute;inset:0;display:flex;flex-direction:column;overflow:auto;visibility:hidden}
-  .view.on{visibility:visible}
+  .view{position:absolute;inset:0;display:flex;flex-direction:column;overflow:auto;visibility:hidden;pointer-events:none;z-index:0}
+  .view.on{visibility:visible;pointer-events:auto;z-index:1}
   .info{flex:none;height:96px;overflow:hidden}
   .chart{flex:1;min-height:380px}
   .fill{flex:1;min-height:420px}
@@ -145,6 +145,28 @@
   .symsw button{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 4px;white-space:nowrap}
   .symsw button i{width:12px;height:12px;border-radius:50%;flex:none}
   .symsw button.on{border-color:var(--gold);color:var(--ink);background:rgba(212,167,58,.1)}
+  @media(min-width:1000px){
+    .view .pad{width:100%;max-width:1240px;margin:0 auto;padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-content:start;align-items:start}
+    .view .pad>.card{margin:0}
+    .view .pad>h2,.view .pad>.dev,.view .pad>p{grid-column:1/-1}
+    #v-signal #signal{width:100%;max-width:1240px;margin:0 auto;padding:0 24px}
+    #v-news .fill,#v-cal .fill{width:100%;max-width:1100px;margin:0 auto}
+    .symsw{width:100%;max-width:640px;padding:10px 16px 0}
+    .chart{min-height:calc(100vh - 230px)}
+    nav.tabs{grid-template-columns:repeat(6,minmax(0,120px));justify-content:center;gap:8px}
+    nav.tabs button{flex-direction:row;gap:8px;font-size:14px;min-height:52px}
+    .tst{bottom:84px}
+  }
+  @media(min-width:1500px){.view .pad{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1500px}}
+  html,body{overflow:hidden;overscroll-behavior:none}
+  #v-chart{overflow:hidden}
+  #v-chart .chart{min-height:280px;touch-action:none;overscroll-behavior:contain}
+  .symsw{grid-template-columns:repeat(4,minmax(0,1fr)) 44px}
+  .fsbtn{padding:0!important}.fsbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  body.full .top,body.full .symsw,body.full .info,body.full nav.tabs,body.full .offline{display:none}
+  .fsexit{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:none;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+  .fsexit svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  body.full .fsexit{display:grid}
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
 </style>
 <script>
@@ -179,6 +201,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
     <button data-act="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About MarketPulse</button>
   </div>
   <div class="tst" id="tst" role="status" aria-live="polite"></div>
+  <button class="fsexit" id="fsExit" aria-label="Exit full screen"><svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 
   <div class="sheet" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="inT">
     <div class="intro">
@@ -219,7 +242,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
 
   <div class="views">
     <section class="view on" id="v-chart">
-      <div class="symsw" id="symsw"><button data-s="gold"><i style="background:#d4a73a"></i>Gold</button><button data-s="silver"><i style="background:#b8bec6"></i>Silver</button><button data-s="btc"><i style="background:#f7931a"></i>BTC</button><button data-s="us100"><i style="background:#2962ff"></i>US100</button></div>
+      <div class="symsw" id="symsw"><button data-s="gold"><i style="background:#d4a73a"></i>Gold</button><button data-s="silver"><i style="background:#b8bec6"></i>Silver</button><button data-s="btc"><i style="background:#f7931a"></i>BTC</button><button data-s="us100"><i style="background:#2962ff"></i>US100</button><button class="fsbtn" id="fsBtn" aria-label="Full screen chart"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
       <div class="info" id="info"></div>
       <div class="chart" id="chart"></div>
     </section>
@@ -303,7 +326,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">MarketPulse</h2>
-            <p class="note" style="margin:2px 0 0">Version 3.1</p>
+            <p class="note" style="margin:2px 0 0">Version 3.3</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
@@ -336,7 +359,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
         <div class="card">
           <div class="ph"><h2 style="margin:0">History</h2><button class="ghost sm" id="jCopy">Copy CSV</button></div>
           <div id="jList"></div>
-          <p class="note">Saved only on this phone.</p>
+          <p class="note">Saved only on this device.</p>
         </div>
       </div>
     </section>
@@ -635,6 +658,8 @@ if(ASSET!=='gold'){const nm=ASSETS[ASSET][1];document.querySelectorAll('#v-signa
   $('altT').textContent=nm+' mode';$('altP').textContent=`MarketPulse's own estimates, ranges, patterns and levels are built for gold only. The TradingView technical rating below is live for ${nm}.`}
 const setSym=v=>{if(v===ASSET)return;try{localStorage.setItem('goldlive-sym',v)}catch(err){}location.reload()};
 $('symsw').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSym(b.dataset.s)});
+$('fsBtn').addEventListener('click',()=>{document.body.classList.add('full');tst('Full screen chart. Tap the button at the bottom right to exit.')});
+$('fsExit').addEventListener('click',()=>{document.body.classList.remove('full')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sym]');if(b)setSym(b.dataset.sym)});
 
 /* ---- Options menu: ⋮ button, long press (phone) or right click (computer) ---- */
