@@ -167,6 +167,13 @@
   .fsexit{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:none;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
   .fsexit svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   body.full .fsexit{display:grid}
+  @media(max-height:520px) and (orientation:landscape){
+    .top,#v-chart .info{display:none}
+    .symsw{padding:4px 8px 0;gap:4px}.symsw button{height:32px;font-size:13px}
+    #v-chart .chart{min-height:0}
+    nav.tabs button{min-height:38px;padding:4px 2px;flex-direction:row;gap:6px;font-size:12px}
+    nav.tabs button svg{width:18px;height:18px}
+  }
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
 </style>
 <script>
@@ -335,7 +342,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">MarketPulse</h2>
-            <p class="note" style="margin:2px 0 0">Version 3.4</p>
+            <p class="note" style="margin:2px 0 0">Version 3.6</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
@@ -408,7 +415,7 @@ const LOAD={
     widget('info','single-quote',{symbol:SYM,width:'100%',locale:'en',colorTheme:TH,isTransparent:true});
     widget('chart','advanced-chart',{autosize:true,symbol:SYM,interval:'15',timezone:TZ,theme:TH,style:'1',locale:'en',
       backgroundColor:TH==='light'?'#ffffff':'#0f1115',gridColor:TH==='light'?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:false,
-      hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA'],support_host:'https://www.tradingview.com'},true);
+      hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA'],enabled_features:['vert_touch_drag_scroll'],support_host:'https://www.tradingview.com'},true);
   },
   signal(){if(ASSET==='gold'){loadPred();loadExtra()}widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:TH},true)},
   news(){widget('news','timeline',{feedMode:'symbol',symbol:SYM,isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:TH,locale:'en'},true)},
