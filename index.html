@@ -304,7 +304,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <div id="brkState"></div>
         </div>
         <div class="card">
-          <div class="ph"><h2 style="margin:0">Candle reader</h2>
+          <div class="ph"><div><h2 style="margin:0">Candle reader</h2><small class="note" id="rdCd" style="margin:0"></small></div>
             <div class="tfp" id="rtf"><button data-tf="5m">5m</button><button data-tf="15m" class="on">15m</button><button data-tf="1h">1h</button></div></div>
           <div id="reader"><p class="note">Reading the candles…</p></div>
         </div>
@@ -382,7 +382,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">MarketPulse</h2>
-            <p class="note" style="margin:2px 0 0">Version 3.9</p>
+            <p class="note" style="margin:2px 0 0">Version 4.0</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
@@ -519,6 +519,8 @@ function plCalc(){
 ['lots','ent','ext','lev'].forEach(id=>$(id).addEventListener('input',plCalc));
 $('side').addEventListener('click',e=>{const b=e.target.closest('[data-side]');if(!b)return;side=b.dataset.side;
   $('side').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));plCalc()});
+try{const sv=JSON.parse(localStorage.getItem('goldlive-tools')||'{}');['bal','risk','sld','lev'].forEach(k=>{if(sv[k]!=null&&isFinite(sv[k])&&+sv[k]>0)$(k).value=String(+sv[k])})}catch(e){}
+['bal','risk','sld','lev'].forEach(k=>$(k).addEventListener('input',()=>{try{const o={};['bal','risk','sld','lev'].forEach(z=>o[z]=num(z));localStorage.setItem('goldlive-tools',JSON.stringify(o))}catch(e){}}));
 lotCalc();plCalc();
 $('yr').textContent=new Date().getFullYear();
 
@@ -622,11 +624,12 @@ function readTest(d,x,tr){let right=0,wrong=0;const n=x.c.length;
     if(res===1)right++;else if(res===-1)wrong++;i=j}
   return{right,wrong}}
 function renderReader(){
-  const C=P.cache[P.tf],d=C.d,x=C.x,i=x.c.length-2,r=readAt(d,x,i,C.tr[i]),side=r.S>=RD_TH?'buy':r.S<=-RD_TH?'sell':'wait';
+  const C=P.cache[P.tf],d=C.d,x=C.x,i=x.c.length-2,r=readAt(d,x,i,C.tr[i]),MC=mktClosed(),side=MC?'wait':r.S>=RD_TH?'buy':r.S<=-RD_TH?'sell':'wait';
   const t=readTest(d,x,C.tr),tot=t.right+t.wrong,pct=tot?Math.round(t.right/tot*100):0;
   const label={buy:'LIKELY BUY',sell:'LIKELY SELL',wait:'NO CLEAR EDGE'}[side];
   const top=r.R.filter(z=>z[0]!==0&&Math.sign(z[0])===Math.sign(r.S)).sort((p,q)=>Math.abs(q[0])-Math.abs(p[0])).slice(0,2).map(z=>z[1].replace(/:.*$/,'').toLowerCase());
-  const sum=side==='wait'?`On the ${P.tf} chart the candles are mixed, so there is no clear buy or sell edge right now. Waiting is safer.`
+  const sum=MC?`The gold market is closed now (${MC}). The signal feed keeps trading, but your broker does not, so no buy or sell calls until gold reopens.`
+    :side==='wait'?`On the ${P.tf} chart the candles are mixed, so there is no clear buy or sell edge right now. Waiting is safer.`
     :`On the ${P.tf} chart the candles lean towards ${side==='buy'?'buying':'selling'}: ${top.join(', and ')}.`;
   const pos=Math.max(0,Math.min(100,50+r.S/RD_MAX*50));
   // mini chart of the last 24 candles with the nearest swing levels
@@ -653,7 +656,7 @@ function renderReader(){
       <div><span>Stop loss (${slSrc})</span><b class="dn">${usd(risk)}</b><span>${pips(risk)} ${buy?'below':'above'} entry</span></div>
       <div><span>Target (${tpSrc})</span><b class="up">${usd(rew)}</b><span>${pips(rew)} ${buy?'above':'below'} entry</span></div>
       <div><span>Risk : reward</span><b class="${q[0]}">1 : ${rr.toFixed(1)}</b></div>
-      <div><span>Lot for ${rk}% of ${money(bal)}</span><b>${lot>=0.01?lot.toFixed(2):'Too small'}</b></div></div>
+      <div><span>Lot for ${rk}% of ${money(bal)}${(()=>{try{return localStorage.getItem('goldlive-tools')?'':' (set your real balance in Tools)'}catch(e){return''}})()}</span><b>${lot>=0.01?lot.toFixed(2):'Too small'}</b></div></div>
       ${BRK?`<div class="abs">In your broker's prices: <b>Entry ≈ ${bpf(e0)}</b> · <span class="dn">SL ${bpf(slP)}</span> · <span class="up">TP ${bpf(tpP)}</span></div>`:'<p class="note">Set "My broker price" above to see exact entry, SL and TP prices.</p>'}
       <p class="rmsg" style="color:var(--${q[0]})">${q[1]}</p>
       <button class="ghost sm" data-plan="1" style="margin-top:8px">Log this plan in Journal</button>`}
@@ -682,10 +685,14 @@ function renderChk(){const L=P.lastRead;if(!L)return;
     <ul class="chk">${items.map(([k,v,t])=>`<li class="${v?'ok':''}">${k==='m'?`<label><input type="checkbox" data-chk="news"${v?' checked':''}>${t}</label>`:`<i>${v?'✓':'✕'}</i><span>${t}</span>`}</li>`).join('')}</ul>
     <p class="rmsg" style="color:var(--${g==='A'?'up':g==='B'?'gold':'dn'})">${msg}</p>
     <p class="note">The first five ticks update by themselves. Tick the news line yourself after checking the Calendar tab.</p>`}
+/* Gold trades Sunday 6 PM to Friday 5 PM New York time, with a 1-hour break every day at 5 PM */
+function mktClosed(){const ny=zoneParts('America/New_York',new Date()),h=+ny.hour+ +ny.minute/60,w=ny.weekday;
+  if(w==='Sat'||(w==='Fri'&&h>=17)||(w==='Sun'&&h<18))return'weekend, reopens Sunday 6 PM New York time';
+  if(h>=17&&h<18)return'daily break, reopens at 6 PM New York time';return''}
 function renderPred(){
   renderReader();
   const C=P.cache[P.tf],x=C.x,M=MODES[P.m],i=x.c.length-2,raw=score(i,x),a=x.atr[i],t4=C.tr[i];
-  let side=raw.side,skip='';
+  let side=raw.side,skip='';const MC2=mktClosed();if(MC2){skip=`Gold market is closed (${MC2}). No new trades until it reopens.`;side='wait'}
   if(P.f&&side!=='wait'&&t4!==(side==='buy'?1:-1)){skip=`${side.toUpperCase()} signal skipped: the 4h trend is ${t4>0?'up':t4<0?'down':'unclear'}.`;side='wait'}
   const bt=backtest(x,C.d.h,C.d.l,C.d.t,M,P.f?C.tr:null),tot=bt.w+bt.ls,pct=tot?Math.round(bt.w/tot*100):0;
   const tp=M.tp*a,sl=M.sl*a,conf=Math.round(Math.abs(raw.t)/4*100),label={buy:'BUY',sell:'SELL',wait:'WAIT'}[side];
@@ -702,6 +709,7 @@ function renderPred(){
     <div class="best">${B?`<span>Best setup right now (highest profit factor on recent data)</span><b>${B.tf} · ${MODES[B.m].name} · ${B.f?'4h filter on':'filter off'}</b><small>${B.w} wins, ${B.ls} losses · net ${sgp(B.net)} · profit factor ${B.pf>=99?'no losses':B.pf.toFixed(2)}</small>${same?'<em>You are using this setup</em>':`<button class="ghost sm" data-use="${B.tf}|${B.m}|${B.f}">Use this setup</button>`}`
       :'<span>Best setup right now</span><b class="dn">No setup is profitable on recent data. Staying out is the safer choice.</b>'}</div>
     <div class="sig"><span class="sigb ${side}">${label}</span><span class="conf"><b>${conf}%</b>indicator agreement</span></div>
+    ${P.lastRead&&P.lastRead.side!=='wait'&&side!=='wait'&&P.lastRead.side!==side?`<p class="rmsg" style="color:var(--gold);margin:0 0 10px">The Candle reader says ${P.lastRead.side.toUpperCase()} but this estimate says ${side.toUpperCase()}. When the tools disagree, waiting is safer.</p>`:''}
     ${side==='wait'
       ?`<p style="margin:0">${skip||'No clear direction right now. Indicators disagree, so waiting is safer.'}</p><p class="note">Typical move per ${P.tf} candle: ${usd(a)} (${pips(a)})</p>`
       :`<div class="res" style="margin-top:0;padding-top:0;border:0">
@@ -845,6 +853,9 @@ $('brkSave').addEventListener('click',()=>{const v=num('brkIn'),C=P.cache&&P.cac
 $('brkIn').addEventListener('input',()=>{$('brkErr').textContent=''});
 $('brkState').addEventListener('click',e=>{if(e.target.id!=='brkClear')return;BRK=null;try{localStorage.removeItem('goldlive-broker')}catch(err){}renderBrk();if(P.cache)renderPred();loadExtra()});
 renderBrk();
+{const TFMS={'5m':3e5,'15m':9e5,'1h':36e5};const cd=()=>{const el=$('rdCd');if(!el)return;const ms=TFMS[P.tf]||9e5,left=Math.ceil((ms-Date.now()%ms)/1000),
+   hh=Math.floor(left/3600),mm=Math.floor(left%3600/60),ss=left%60,two=v=>String(v).padStart(2,'0');
+   el.textContent=`${P.tf} candle closes in ${hh?hh+':':''}${two(mm)}:${two(ss)}`};cd();setInterval(cd,1000)}
 $('jTags').innerHTML=TAGS.map(([k,t])=>`<button type="button" data-tag="${k}">${t}</button>`).join('');
 $('jTags').addEventListener('click',e=>{const b=e.target.closest('[data-tag]');if(!b)return;const k=b.dataset.tag;jSel.has(k)?jSel.delete(k):jSel.add(k);b.classList.toggle('on',jSel.has(k))});
 $('jLim').value=LIM;
