@@ -208,6 +208,13 @@
   @media(prefers-reduced-motion:reduce){.live{animation:none}}
   .mom{display:flex;gap:3px;margin-top:6px}.mom i{flex:1;height:14px;border-radius:3px}
   .spr{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}.spr input{width:84px;height:36px;font-size:15px;padding:0 8px}
+  .tfrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+  .tfc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:var(--muted)}
+  .tfc b{display:block;font-size:15px;margin-top:2px;color:var(--ink)}.tfc.up b{color:var(--up)}.tfc.dn b{color:var(--dn)}.tfc.ok b{color:var(--gold)}
+  .setup{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--bg);font-size:15px;line-height:1.75}
+  .setup.buy{border-color:rgba(41,98,255,.55)}.setup.sell{border-color:rgba(239,83,80,.55)}
+  .setup dt{float:left;clear:left;width:112px;color:var(--muted);font-size:14px}.setup dd{margin:0 0 0 112px;font-weight:600}
+  .nt{font-size:22px;font-weight:800;color:var(--muted)}
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
 </style>
 <script>
@@ -312,6 +319,10 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <div id="brkState"></div>
         </div>
         <div class="card">
+          <div class="ph"><div><h2 style="margin:0">Top-down setup</h2><small class="note" style="margin:0">Reads H4 → H1 → M15 → M5 → M1 together</small></div></div>
+          <div id="td"><p class="note">Reading every timeframe…</p></div>
+        </div>
+        <div class="card">
           <div class="ph"><div><h2 style="margin:0">Candle reader</h2><small class="note" id="rdCd" style="margin:0"></small></div>
             <div class="tfp" id="rtf"><button data-tf="5m">5m</button><button data-tf="15m" class="on">15m</button><button data-tf="1h">1h</button></div></div>
           <div id="reader"><p class="note">Reading the candles…</p></div>
@@ -396,7 +407,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">MarketPulse</h2>
-            <p class="note" style="margin:2px 0 0">Version 4.1</p>
+            <p class="note" style="margin:2px 0 0">Version 4.2</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
@@ -476,7 +487,7 @@ const LOAD={
       backgroundColor:TH==='light'?'#ffffff':'#0f1115',gridColor:TH==='light'?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:false,
       hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA'],enabled_features:['vert_touch_drag_scroll'],support_host:'https://www.tradingview.com'},true);
   },
-  signal(){if(ASSET==='gold'){loadPred();loadExtra();loadScalp()}widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:TH},true)},
+  signal(){if(ASSET==='gold'){loadPred();loadExtra();loadScalp();loadTD()}widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:TH},true)},
   news(){widget('news','timeline',{feedMode:'symbol',symbol:SYM,isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:TH,locale:'en'},true)},
   cal(){widget('cal','events',{colorTheme:TH,isTransparent:true,width:'100%',height:'100%',locale:'en',importanceFilter:'0,1',countryFilter:'us,eu,gb,cn,jp'},true)},
   tools(){},
@@ -699,6 +710,85 @@ function renderChk(){const L=P.lastRead;if(!L)return;
     <ul class="chk">${items.map(([k,v,t])=>`<li class="${v?'ok':''}">${k==='m'?`<label><input type="checkbox" data-chk="news"${v?' checked':''}>${t}</label>`:`<i>${v?'✓':'✕'}</i><span>${t}</span>`}</li>`).join('')}</ul>
     <p class="rmsg" style="color:var(--${g==='A'?'up':g==='B'?'gold':'dn'})">${msg}</p>
     <p class="note">The first five ticks update by themselves. Tick the news line yourself after checking the Calendar tab.</p>`}
+/* ---- Top-down setup: H4/H1 trend, M15 zone, M5/M1 confirmation, SL beyond the zone, TPs at liquidity ---- */
+const TD={busy:false,timer:null,at:0};
+function sTrend(d,x){const i=d.c.length-2,sw=swings(d.h,d.l,i),H=sw.hi.slice(-2),L=sw.lo.slice(-2);
+  if(H.length===2&&L.length===2){if(H[1].p>H[0].p&&L[1].p>L[0].p)return{t:1,s:1,txt:'higher highs and higher lows',sw};if(H[1].p<H[0].p&&L[1].p<L[0].p)return{t:-1,s:1,txt:'lower highs and lower lows',sw}}
+  const c=d.c[i];if(x.e20[i]>x.e50[i]&&c>x.e20[i])return{t:1,s:0.5,txt:'mixed swings, but price above rising averages',sw};
+  if(x.e20[i]<x.e50[i]&&c<x.e20[i])return{t:-1,s:0.5,txt:'mixed swings, but price below falling averages',sw};return{t:0,s:0,txt:'sideways, no clear trend',sw}}
+function findZone(d,x,side,price){const i=d.c.length-2;
+  for(let k=i-2;k>=Math.max(2,i-90);k--){const a=x.atr[k]||1,h1=Math.max(...d.h.slice(k+1,k+4)),l1=Math.min(...d.l.slice(k+1,k+4)),c1=d.c.slice(k+1,k+4);
+    if(side>0&&d.c[k]<d.o[k]&&d.c[k+1]>d.o[k+1]&&h1-d.l[k]>=1.5*a&&Math.max(...c1)>d.h[k]){const z={lo:d.l[k],hi:d.o[k],k};
+      let ok=true;for(let j=k+1;j<=i;j++)if(d.c[j]<z.lo){ok=false;break}if(ok&&z.hi<=price+0.3*a)return z}
+    if(side<0&&d.c[k]>d.o[k]&&d.c[k+1]<d.o[k+1]&&d.h[k]-l1>=1.5*a&&Math.min(...c1)<d.l[k]){const z={lo:d.o[k],hi:d.h[k],k};
+      let ok=true;for(let j=k+1;j<=i;j++)if(d.c[j]>z.hi){ok=false;break}if(ok&&z.lo>=price-0.3*a)return z}}
+  return null}
+function confirmLTF(d,x,side,z,name){const n=d.c.length,i=n-2,out=[];let touched=false,sweepX=null;
+  const sw=swings(d.h,d.l,i-1),lastL=sw.lo.length?sw.lo[sw.lo.length-1].p:null,lastH=sw.hi.length?sw.hi[sw.hi.length-1].p:null;
+  for(let j=Math.max(1,i-7);j<=i;j++){const a=x.atr[j]||1,body=Math.abs(d.c[j]-d.o[j]),rg=(d.h[j]-d.l[j])||1e-9;
+    if(side>0){if(d.l[j]<=z.hi+0.2*a)touched=true;
+      if(lastL!==null&&d.l[j]<lastL&&d.c[j]>lastL){out.push(name+' liquidity sweep below '+bpf(lastL));sweepX=Math.min(sweepX??1e9,d.l[j])}
+      if((Math.min(d.o[j],d.c[j])-d.l[j])>=2*body&&(d.c[j]-d.l[j])/rg>=0.6&&d.l[j]<=z.hi+0.3*a)out.push(name+' rejection wick at the zone')}
+    else{if(d.h[j]>=z.lo-0.2*a)touched=true;
+      if(lastH!==null&&d.h[j]>lastH&&d.c[j]<lastH){out.push(name+' liquidity sweep above '+bpf(lastH));sweepX=Math.max(sweepX??-1e9,d.h[j])}
+      if((d.h[j]-Math.max(d.o[j],d.c[j]))>=2*body&&(d.h[j]-d.c[j])/rg>=0.6&&d.h[j]>=z.lo-0.3*a)out.push(name+' rejection wick at the zone')}}
+  if(touched&&side>0&&lastH!==null&&d.c[i]>lastH)out.push(name+' break of structure up');
+  if(touched&&side<0&&lastL!==null&&d.c[i]<lastL)out.push(name+' break of structure down');
+  return{touched,list:touched?[...new Set(out)]:[],sweepX:touched?sweepX:null}}
+function topDown(D){const r={why:[],tf:{}},T4=sTrend(D.h4.d,D.h4.x),T1=sTrend(D.h1.d,D.h1.x),T15=sTrend(D.m15.d,D.m15.x);
+  r.tf.h4=T4;r.tf.h1=T1;r.tf.m15=T15;const price=D.m1.d.c[D.m1.d.c.length-1];r.price=price;
+  const MC=mktClosed();if(MC){r.no=`Gold market is closed (${MC}).`;return r}
+  if(!T4.t||!T1.t||T4.t!==T1.t){r.no=`H4 (${T4.t>0?'up':T4.t<0?'down':'sideways'}) and H1 (${T1.t>0?'up':T1.t<0?'down':'sideways'}) do not agree, so there is no clear bias.`;return r}
+  const side=T4.t;r.side=side;const a15=D.m15.x.atr[D.m15.x.c.length-2];
+  const z=findZone(D.m15.d,D.m15.x,side,price);if(!z){r.no=`No fresh M15 ${side>0?'demand':'supply'} zone in the direction of the trend.`;return r}r.zone=z;
+  const dist=side>0?price-z.hi:z.lo-price;
+  if(side>0?price<z.lo:price>z.hi){r.no='Price has broken through the M15 zone, so the setup is cancelled.';return r}
+  if(dist>3*a15){r.no=`Price is far from the M15 zone (${usd(dist)} away). Wait for a pullback to ${bpf(side>0?z.hi:z.lo)}.`;return r}
+  const c5=confirmLTF(D.m5.d,D.m5.x,side,z,'M5'),c1=confirmLTF(D.m1.d,D.m1.x,side,z,'M1');r.conf=[...c5.list,...c1.list];r.touch=c5.touched||c1.touched;
+  const inZone=dist<=0.3*a15,market=inZone&&r.conf.length>0;r.type=market?'Market':'Limit';
+  const entry=market?price:(side>0?z.hi:z.lo),sx=[c5.sweepX,c1.sweepX].filter(v=>v!==null);
+  const sl=side>0?Math.min(z.lo,...sx)-0.2*a15:Math.max(z.hi,...sx)+0.2*a15,R=Math.abs(entry-sl);
+  if(R>3*a15){r.no='The stop loss would be too wide behind this zone. Skip.';return r}
+  const PD=D.d1.d,pdh=PD.h[PD.h.length-2],pdl=PD.l[PD.l.length-2];
+  let lv=[...T15.sw[side>0?'hi':'lo'].map(q=>q.p),...T1.sw[side>0?'hi':'lo'].map(q=>q.p),side>0?pdh:pdl].filter(v=>side>0?v>entry:v<entry).sort((p,q)=>side>0?p-q:q-p);
+  lv=lv.filter((v,k)=>k===0||Math.abs(v-lv[k-1])>0.2*a15);
+  const need=entry+side*1.5*R,obst=lv.find(v=>side>0?v<need:v>need),after=lv.filter(v=>side>0?v>=need:v<=need);
+  const tp1=after[0]??need,tp2=after[1]??tp1+side*R,tp3=after[2]??tp2+side*R,rr=Math.abs(tp1-entry)/R;
+  Object.assign(r,{entry,sl,R,tp1,tp2,tp3,rr,obst,pdh,pdl,inZone});
+  let sc=(T4.s===1&&T1.s===1?2:1)+Math.min(2,r.conf.length)+(market?1:0)+(rr>=2?1:0)+(sessNow()[0]==='good'?1:0)-(obst!==undefined?1:0);
+  r.confid=sc>=5?'High':sc>=3?'Medium':'Low';return r}
+const TDK='goldlive-tdrec';let TDR=[];try{TDR=(JSON.parse(localStorage.getItem(TDK)||'[]')||[]).filter(z=>z&&isFinite(z.t)&&isFinite(z.e)&&isFinite(z.sl)&&isFinite(z.tp)).slice(-100)}catch(e){TDR=[]}
+function tdRecord(r,d5){const now=Date.now();
+  if(r.type==='Market'&&!r.no&&!TDR.some(z=>z.res==='open'&&z.side===r.side&&now-z.t<30*60e3)){TDR.push({t:now,side:r.side,e:r.entry,sl:r.sl,tp:r.tp1,res:'open'});TDR=TDR.slice(-100)}
+  TDR.forEach(z=>{if(z.res!=='open')return;for(let k=0;k<d5.t.length;k++){if(d5.t[k]+3e5<z.t)continue;
+      if(z.side>0?d5.l[k]<=z.sl:d5.h[k]>=z.sl){z.res='loss';break}if(z.side>0?d5.h[k]>=z.tp:d5.l[k]<=z.tp){z.res='win';break}}
+    if(z.res==='open'&&now-z.t>12*36e5)z.res='expired'});
+  try{localStorage.setItem(TDK,JSON.stringify(TDR))}catch(e){}}
+async function loadTD(){if(TD.busy)return;TD.busy=true;
+  try{const L=[['h4','4h'],['h1','1h'],['m15','15m'],['m5','5m'],['m1','1m']],raw=await Promise.all([...L.map(([,tf])=>kl(tf,200)),kl('1d',5)]),D={};
+    L.forEach(([k],n)=>{D[k]={d:raw[n],x:build(raw[n])}});D.d1={d:raw[5]};const r=topDown(D);tdRecord(r,D.m5.d);TD.at=Date.now();renderTD(r)}
+  catch(e){$('td').innerHTML='<p class="note">Could not read the timeframes. Check your internet connection.</p>'}
+  TD.busy=false;clearTimeout(TD.timer);TD.timer=setTimeout(()=>{TD.timer=null;if($('v-signal').classList.contains('on')&&!document.hidden)loadTD();else TD.timer=setTimeout(loadTD,30000)},30000)}
+function renderTD(r){const ar=t=>t>0?'↑ Up':t<0?'↓ Down':'→ Side',cl=t=>t>0?'up':t<0?'dn':'';
+  const z=r.zone,chips=`<div class="tfrow"><div class="tfc ${cl(r.tf.h4.t)}">H4<b>${ar(r.tf.h4.t)}</b></div><div class="tfc ${cl(r.tf.h1.t)}">H1<b>${ar(r.tf.h1.t)}</b></div><div class="tfc ${z?'ok':''}">M15<b>${z?'Zone':'No zone'}</b></div><div class="tfc ${r.conf&&r.conf.some(q=>q.startsWith('M5'))?'ok':''}">M5<b>${r.conf&&r.conf.some(q=>q.startsWith('M5'))?'✓':'–'}</b></div><div class="tfc ${r.conf&&r.conf.some(q=>q.startsWith('M1'))?'ok':''}">M1<b>${r.conf&&r.conf.some(q=>q.startsWith('M1'))?'✓':'–'}</b></div></div>`;
+  const done=TDR.filter(q=>q.res==='win'||q.res==='loss'),w=done.filter(q=>q.res==='win').length,run=TDR.filter(q=>q.res==='open').length;
+  const rec=`<div class="bt">Live record on this device: <b>${TDR.length} market setup${TDR.length===1?'':'s'}</b>${done.length?`, <b class="${w/done.length>=0.5?'up':'dn'}">${w} hit TP1, ${done.length-w} hit SL (${Math.round(w/done.length*100)}%)</b>`:''}${run?`, ${run} running`:''}. Every market setup is saved and checked against the real candles afterwards.</div>`;
+  const trendTxt=`<ul class="why"><li><i class="${cl(r.tf.h4.t)}">${r.tf.h4.t>0?'▲':r.tf.h4.t<0?'▼':'•'}</i>H4: ${r.tf.h4.txt}</li><li><i class="${cl(r.tf.h1.t)}">${r.tf.h1.t>0?'▲':r.tf.h1.t<0?'▼':'•'}</i>H1: ${r.tf.h1.txt}</li></ul>`;
+  if(r.no){$('td').innerHTML=`${chips}<div class="setup"><span class="nt">NO TRADE</span><p style="margin:6px 0 0">${r.no}</p></div>${trendTxt}<p class="note">No trade is a good answer: waiting for every condition is what keeps accuracy up.</p>${rec}`;return}
+  const s1=r.side>0,f=v=>bpf(v);
+  $('td').innerHTML=`${chips}<div class="setup ${s1?'buy':'sell'}"><dl style="margin:0">
+    <dt>Bias</dt><dd class="${s1?'tb':'ts'}">${s1?'Buy':'Sell'} (H4 and H1 ${s1?'up':'down'})</dd>
+    <dt>Zone (M15)</dt><dd>${f(z.lo)} – ${f(z.hi)} ${s1?'demand':'supply'}</dd>
+    <dt>Entry</dt><dd>${r.type==='Market'?`Market @ ${f(r.entry)}`:`${s1?'Buy':'Sell'} Limit @ ${f(r.entry)}`}</dd>
+    <dt>Stop loss</dt><dd class="dn">${f(r.sl)} <small style="font-weight:400">(${usd(r.R)}, ${pips(r.R)})</small></dd>
+    <dt>TP1</dt><dd class="up">${f(r.tp1)}</dd><dt>TP2</dt><dd class="up">${f(r.tp2)}</dd><dt>TP3</dt><dd class="up">${f(r.tp3)}</dd>
+    <dt>Risk:reward</dt><dd>1 : ${r.rr.toFixed(1)}${r.obst!==undefined?` <small style="font-weight:400;color:var(--gold)">(level at ${f(r.obst)} before TP1)</small>`:''}</dd>
+    <dt>Confirmation</dt><dd>${r.conf.length?r.conf.join(', '):'None yet: '+(r.type==='Limit'?'wait for price to reach the zone':'none')}</dd>
+    <dt>Invalidation</dt><dd>An M15 close ${s1?'below':'above'} ${f(s1?z.lo:z.hi)}</dd>
+    <dt>News</dt><dd style="font-weight:400">Check the Calendar tab. No trade 30 min before or after high-impact USD news.</dd>
+    <dt>Confidence</dt><dd class="${r.confid==='High'?'up':r.confid==='Low'?'dn':'gold'}">${r.confid}</dd></dl></div>
+    ${trendTxt}${BRK?'':'<p class="note">Prices are from the signal feed. Set "My broker price" to see your MT5 prices.</p>'}
+    <p class="note">Risk at most 1% per trade and size the lot from the stop loss. Analysis, not financial advice.</p>${rec}`}
 /* ---- Scalping mode: 1m/5m candles, higher-timeframe bias, spread-aware targets, refreshed every 15 s ---- */
 const SC={tf:'1m',busy:false,timer:null,at:0,data:null};const SC_HI={'1m':['15m',9e5],'5m':['1h',36e5]};
 let SPR=0.20;try{const v=parseFloat(localStorage.getItem('goldlive-spread'));if(v>=0&&v<5)SPR=v}catch(e){}
