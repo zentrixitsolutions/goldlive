@@ -200,6 +200,14 @@
   .brk .primary{margin:0;height:44px;padding:0 18px;width:auto}
   .brk-on{margin:10px 0 0;font-size:14px}.brk-on b{color:var(--gold)}
   .abs{margin:10px 0 0;padding:10px 12px;border-radius:8px;border:1px solid rgba(212,167,58,.4);background:rgba(212,167,58,.08);font-size:14px;line-height:1.6}
+  .sc-top{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+  .pill.good{color:var(--up);border-color:rgba(38,166,154,.5)}.pill.bad{color:var(--dn);border-color:rgba(239,83,80,.5)}.pill.mid{color:var(--gold);border-color:rgba(212,167,58,.5)}
+  .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:6px;animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  @media(prefers-reduced-motion:reduce){.live{animation:none}}
+  .mom{display:flex;gap:3px;margin-top:6px}.mom i{flex:1;height:14px;border-radius:3px}
+  .spr{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}.spr input{width:84px;height:36px;font-size:15px;padding:0 8px}
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
 </style>
 <script>
@@ -310,6 +318,12 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
         </div>
         <div class="card" id="chk"><h2 style="margin:0">Pre-trade checklist</h2><p class="note">Loading…</p></div>
         <div class="card">
+          <div class="ph"><div><h2 style="margin:0">Scalping</h2><small class="note" id="scAgo" style="margin:0"></small></div>
+            <div class="tfp" id="stf"><button data-tf="1m" class="on">1m</button><button data-tf="5m">5m</button></div></div>
+          <div id="scalp"><p class="note">Loading fast candles…</p></div>
+          <label class="spr" for="sprIn">Your spread in $ (Exness gold is often 0.10 to 0.30) <input id="sprIn" type="number" inputmode="decimal" step="0.01" min="0" value="0.20"></label>
+        </div>
+        <div class="card">
           <div class="ph"><h2 style="margin:0">All timeframes</h2></div>
           <div id="mtf"><p class="note">Loading market data…</p></div>
         </div>
@@ -382,7 +396,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">MarketPulse</h2>
-            <p class="note" style="margin:2px 0 0">Version 4.0</p>
+            <p class="note" style="margin:2px 0 0">Version 4.1</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
@@ -462,7 +476,7 @@ const LOAD={
       backgroundColor:TH==='light'?'#ffffff':'#0f1115',gridColor:TH==='light'?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:false,
       hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA'],enabled_features:['vert_touch_drag_scroll'],support_host:'https://www.tradingview.com'},true);
   },
-  signal(){if(ASSET==='gold'){loadPred();loadExtra()}widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:TH},true)},
+  signal(){if(ASSET==='gold'){loadPred();loadExtra();loadScalp()}widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:TH},true)},
   news(){widget('news','timeline',{feedMode:'symbol',symbol:SYM,isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:TH,locale:'en'},true)},
   cal(){widget('cal','events',{colorTheme:TH,isTransparent:true,width:'100%',height:'100%',locale:'en',importanceFilter:'0,1',countryFilter:'us,eu,gb,cn,jp'},true)},
   tools(){},
@@ -591,7 +605,7 @@ function swings(h,l,end){const hi=[],lo=[];for(let k=Math.max(2,end-90);k<=end-2
     if(h[k]>h[k-1]&&h[k]>h[k-2]&&h[k]>=h[k+1]&&h[k]>=h[k+2])hi.push({i:k,p:h[k]});
     if(l[k]<l[k-1]&&l[k]<l[k-2]&&l[k]<=l[k+1]&&l[k]<=l[k+2])lo.push({i:k,p:l[k]})}
   return{hi,lo}}
-function readAt(d,x,i,t4){const o=d.o,h=d.h,l=d.l,c=d.c,a=x.atr[i]||1,R=[];let S=0;const add=(v,t)=>{S+=v;R.push([v,t])};
+function readAt(d,x,i,t4,lab){const o=d.o,h=d.h,l=d.l,c=d.c,a=x.atr[i]||1,R=[];let S=0;const add=(v,t)=>{S+=v;R.push([v,t])};
   const rg=(h[i]-l[i])||1e-9,body=Math.abs(c[i]-o[i]),cl=(c[i]-l[i])/rg,up=h[i]-Math.max(o[i],c[i]),lo=Math.min(o[i],c[i])-l[i],big=rg>1.5*a?' It is a big candle compared with recent ones.':'';
   if(body<=0.1*rg)add(0,'Last candle is a doji: buyers and sellers are evenly matched.');
   else if(c[i]>o[i]&&body>=0.6*rg&&cl>=0.75)add(1.5,'Last candle is a strong green candle that closed near its high: buyers are in control.'+big);
@@ -615,7 +629,7 @@ function readAt(d,x,i,t4){const o=d.o,h=d.h,l=d.l,c=d.c,a=x.atr[i]||1,R=[];let S
   if(lastL!==null&&Math.abs(l[i]-lastL)<=0.4*a&&c[i]>o[i])add(1,`Price is bouncing near support at ${bpf(lastL)}.`);
   else if(lastH!==null&&Math.abs(h[i]-lastH)<=0.4*a&&c[i]<o[i])add(-1,`Price is turning down near resistance at ${bpf(lastH)}.`);
   add(x.e20[i]>x.e50[i]?1:-1,x.e20[i]>x.e50[i]?'The trend on this timeframe is up (EMA 20 above EMA 50).':'The trend on this timeframe is down (EMA 20 below EMA 50).');
-  if(t4)add(t4,t4>0?'The bigger 4h trend is up.':'The bigger 4h trend is down.');
+  if(t4)add(t4,`The bigger ${lab||'4h'} trend is ${t4>0?'up':'down'}.`);
   return{S,R,lastH,lastL}}
 const RD_MAX=9.5,RD_TH=4;
 function readTest(d,x,tr){let right=0,wrong=0;const n=x.c.length;
@@ -685,6 +699,50 @@ function renderChk(){const L=P.lastRead;if(!L)return;
     <ul class="chk">${items.map(([k,v,t])=>`<li class="${v?'ok':''}">${k==='m'?`<label><input type="checkbox" data-chk="news"${v?' checked':''}>${t}</label>`:`<i>${v?'✓':'✕'}</i><span>${t}</span>`}</li>`).join('')}</ul>
     <p class="rmsg" style="color:var(--${g==='A'?'up':g==='B'?'gold':'dn'})">${msg}</p>
     <p class="note">The first five ticks update by themselves. Tick the news line yourself after checking the Calendar tab.</p>`}
+/* ---- Scalping mode: 1m/5m candles, higher-timeframe bias, spread-aware targets, refreshed every 15 s ---- */
+const SC={tf:'1m',busy:false,timer:null,at:0,data:null};const SC_HI={'1m':['15m',9e5],'5m':['1h',36e5]};
+let SPR=0.20;try{const v=parseFloat(localStorage.getItem('goldlive-spread'));if(v>=0&&v<5)SPR=v}catch(e){}
+function trendMapX(t,tH,xH,msH){const out=new Array(t.length).fill(0);let j=-1;
+  for(let i=0;i<t.length;i++){while(j+1<tH.length&&tH[j+1]+msH<=t[i])j++;out[i]=j<50?0:(xH.e20[j]>xH.e50[j]?1:-1)}return out}
+function scalpTest(d,x,tr,lab){let w=0,l=0,net=0;const n=x.c.length;
+  for(let i=90;i<n-1;i++){const r=readAt(d,x,i,tr[i],lab);if(Math.abs(r.S)<RD_TH)continue;const up=r.S>0,e=x.c[i],a=x.atr[i];let j=i+1,res=0;
+    for(;j<Math.min(n,i+16);j++){const hT=up?d.h[j]>=e+a:d.l[j]<=e-a,hS=up?d.l[j]<=e-a:d.h[j]>=e+a;if(hS){res=-1;break}if(hT){res=1;break}}
+    if(res===1){w++;net+=a-SPR}else if(res===-1){l++;net-=a+SPR}i=j}
+  return{w,l,net}}
+function sessNow(){const h=new Date().getUTCHours()+new Date().getUTCMinutes()/60;
+  if(h>=12.5&&h<16)return['good','London–New York overlap: the best time to scalp gold'];
+  if(h>=7&&h<10)return['good','London open: good for scalping'];
+  if(h>=16&&h<20)return['mid','New York afternoon: moves slow down'];
+  if(h>=0&&h<7)return['bad','Asian session: gold is usually slow, scalps often fail'];
+  return['mid','Between sessions: be selective']}
+async function loadScalp(){if(SC.busy)return;SC.busy=true;
+  try{const hi=SC_HI[SC.tf],[d,dH]=await Promise.all([kl(SC.tf,600),kl(hi[0],200)]);
+    const x=build(d),xH=build(dH);SC.data={d,x,tr:trendMapX(d.t,dH.t,xH,hi[1]),lab:hi[0]};SC.at=Date.now();renderScalp()}
+  catch(e){$('scalp').innerHTML='<p class="note">Could not load fast candles. Check your internet connection.</p>'}
+  SC.busy=false;clearTimeout(SC.timer);SC.timer=setTimeout(()=>{if($('v-signal').classList.contains('on')&&!document.hidden)loadScalp();else SC.timer=setTimeout(loadScalp,15000)},15000)}
+function renderScalp(){if(!SC.data)return;const {d,x,tr,lab}=SC.data,i=x.c.length-2,r=readAt(d,x,i,tr[i],lab),MC=mktClosed();
+  const side=MC?'wait':r.S>=RD_TH?'buy':r.S<=-RD_TH?'sell':'wait',a=x.atr[i];
+  let avg=0;for(let k=i-60;k<i;k++)avg+=x.atr[k]||0;avg/=60;const spd=avg?a/avg:1;
+  const ses=sessNow(),t=scalpTest(d,x,tr,lab),tot=t.w+t.l,pct=tot?Math.round(t.w/tot*100):0,hrs=Math.round(600*(SC.tf==='1m'?1:5)/60);
+  const tpD=a,slD=a,ratio=SPR>0?tpD/SPR:99,bal=num('bal'),rk=num('risk'),lot=Math.floor(bal*rk/100/((slD+SPR)*100)*100+1e-9)/100;
+  const last=[];for(let k=i-9;k<=i;k++)last.push(d.c[k]>=d.o[k]);const g=last.filter(Boolean).length;
+  const sprMsg=ratio<3?['bad',`Target is only ${ratio.toFixed(1)}× your spread. After spread there is almost nothing left, so skip.`]:ratio<5?['mid',`Target is ${ratio.toFixed(1)}× your spread. Tight, take only the best signals.`]:['good',`Target is ${ratio.toFixed(1)}× your spread. Enough room for a scalp.`];
+  const e0=x.c[i],slP=side==='buy'?e0-slD:e0+slD,tpP=side==='buy'?e0+tpD:e0-tpD;
+  $('scalp').innerHTML=`<div class="sc-top"><span class="pill ${MC?'bad':ses[0]}">${MC?'Market closed':ses[1]}</span><span class="pill ${spd>1.3?'good':spd<0.7?'bad':'mid'}">${spd>1.3?'Fast market':spd<0.7?'Slow market':'Normal speed'} (${spd.toFixed(1)}× usual)</span></div>
+    <div class="rd-v"><span class="sigb ${side}">${{buy:'SCALP BUY',sell:'SCALP SELL',wait:'WAIT'}[side]}</span><span class="conf"><b>${Math.round(Math.abs(r.S)/RD_MAX*100)}%</b>signal strength</span></div>
+    ${MC?`<p class="rd-sum">Gold is closed (${MC}). No scalps until it reopens.</p>`:side==='wait'?`<p class="rd-sum">No clean scalp on the ${SC.tf} chart right now. Wait for a stronger candle in the direction of the ${lab} trend.</p>`
+    :`<div class="res" style="margin-top:12px;padding-top:0;border:0">
+      <div><span>Target</span><b class="up">${usd(tpD)}</b><span>${pips(tpD)}</span></div>
+      <div><span>Stop loss</span><b class="dn">${usd(slD)}</b><span>${pips(slD)}</span></div>
+      <div><span>Lot for ${rk}% of ${money(bal)}</span><b>${lot>=0.01?lot.toFixed(2):'Too small'}</b></div>
+      <div><span>Close the trade within</span><b>${SC.tf==='1m'?'15 min':'1 h 15 min'}</b></div></div>
+      ${BRK?`<div class="abs">In your broker's prices: <b>Entry ≈ ${bpf(e0)}</b> · <span class="dn">SL ${bpf(slP)}</span> · <span class="up">TP ${bpf(tpP)}</span></div>`:''}`}
+    <p class="rmsg" style="color:var(--${sprMsg[0]==='good'?'up':sprMsg[0]==='bad'?'dn':'gold'})">${sprMsg[1]}</p>
+    <div style="margin-top:12px;font-size:13px;color:var(--muted)">Last 10 candles: ${g} green, ${10-g} red</div>
+    <div class="mom">${last.map(b=>`<i style="background:var(--${b?'up':'dn'})"></i>`).join('')}</div>
+    <ul class="why">${r.R.map(([v,tx])=>`<li><i class="${v>0?'up':v<0?'dn':''}">${v>0?'▲':v<0?'▼':'•'}</i>${tx}</li>`).join('')}</ul>
+    <div class="bt">Scalps with these rules over the last ${hrs} hours: <b>${t.w} won, ${t.l} lost${tot?` (${pct}%)`:''}</b><br>Net after your $${SPR.toFixed(2)} spread: <b class="${t.net>=0?'up':'dn'}">${sgp(t.net)}</b>${t.net<0&&tot?'. Not profitable right now: scalping is not worth it in this market.':''}</div>
+    <p class="note">Scalping is fast and risky: use a stop loss on every trade, and stop after 3 losses in a row.</p>`}
 /* Gold trades Sunday 6 PM to Friday 5 PM New York time, with a 1-hour break every day at 5 PM */
 function mktClosed(){const ny=zoneParts('America/New_York',new Date()),h=+ny.hour+ +ny.minute/60,w=ny.weekday;
   if(w==='Sat'||(w==='Fri'&&h>=17)||(w==='Sun'&&h<18))return'weekend, reopens Sunday 6 PM New York time';
@@ -856,6 +914,11 @@ renderBrk();
 {const TFMS={'5m':3e5,'15m':9e5,'1h':36e5};const cd=()=>{const el=$('rdCd');if(!el)return;const ms=TFMS[P.tf]||9e5,left=Math.ceil((ms-Date.now()%ms)/1000),
    hh=Math.floor(left/3600),mm=Math.floor(left%3600/60),ss=left%60,two=v=>String(v).padStart(2,'0');
    el.textContent=`${P.tf} candle closes in ${hh?hh+':':''}${two(mm)}:${two(ss)}`};cd();setInterval(cd,1000)}
+$('sprIn').value=SPR.toFixed(2);
+$('sprIn').addEventListener('input',()=>{const v=parseFloat($('sprIn').value);if(v>=0&&v<5){SPR=v;try{localStorage.setItem('goldlive-spread',String(v))}catch(e){}renderScalp()}});
+$('stf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b||b.dataset.tf===SC.tf)return;SC.tf=b.dataset.tf;
+  $('stf').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b));$('scalp').innerHTML='<p class="note">Loading fast candles…</p>';SC.data=null;SC.busy=false;loadScalp()});
+setInterval(()=>{const el=$('scAgo');if(el&&SC.at){const s2=Math.round((Date.now()-SC.at)/1000);el.innerHTML=`<span class="live"></span>Live · updated ${s2<5?'just now':s2+' s ago'}`}},1000);
 $('jTags').innerHTML=TAGS.map(([k,t])=>`<button type="button" data-tag="${k}">${t}</button>`).join('');
 $('jTags').addEventListener('click',e=>{const b=e.target.closest('[data-tag]');if(!b)return;const k=b.dataset.tag;jSel.has(k)?jSel.delete(k):jSel.add(k);b.classList.toggle('on',jSel.has(k))});
 $('jLim').value=LIM;
