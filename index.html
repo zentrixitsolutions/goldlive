@@ -161,13 +161,16 @@
   @media(min-width:1500px){.view .pad{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1500px}}
   html,body{overflow:hidden;overscroll-behavior:none}
   #v-chart{overflow:hidden}
+  #chart{position:relative;overflow:hidden}
+  #chart.compact>.tradingview-widget-container{position:absolute;left:0;top:0;width:125%;height:125%;transform:scale(.8);transform-origin:0 0}
   #v-chart .chart{min-height:280px;touch-action:none;overscroll-behavior:contain}
   .symsw{grid-template-columns:repeat(4,minmax(0,1fr)) 44px}
   .fsbtn{padding:0!important}.fsbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   body.full .top,body.full .symsw,body.full .info,body.full nav.tabs,body.full .offline{display:none}
-  .fsexit{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:none;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+  .fsexit{flex:none;height:34px;border:0;border-bottom:1px solid var(--line);background:var(--panel);color:var(--muted);display:none;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;width:100%}
   .fsexit svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  body.full .fsexit{display:grid}
+  body.full .fsexit{display:flex}
+  .fsexit svg{width:16px;height:16px}
   @media(max-height:520px) and (orientation:landscape){
     .top,#v-chart .info{display:none}
     .symsw{padding:4px 8px 0;gap:4px}.symsw button{height:32px;font-size:13px}
@@ -261,6 +264,8 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
   <div class="ctxbg" id="ctxBg" hidden></div>
   <div class="ctx" id="ctx" role="menu" hidden>
     <button data-act="refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Refresh</button>
+    <button data-act="ind"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8"/><path d="M4 21h16"/></svg><span id="indLbl">Show EMA and volume</span></button>
+    <button data-act="txt"><svg viewBox="0 0 24 24"><path d="M4 7V5h10v2M9 5v14M7 19h4M14 13v-2h6v2M17 11v8M15.5 19h3"/></svg><span id="txtLbl">Bigger chart text</span></button>
     <button data-act="theme"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><span id="thLbl">Light mode</span></button>
     <hr>
     <button data-act="share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share app</button>
@@ -273,7 +278,6 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
     <button data-act="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About MarketPulse</button>
   </div>
   <div class="tst" id="tst" role="status" aria-live="polite"></div>
-  <button class="fsexit" id="fsExit" aria-label="Exit full screen"><svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 
   <div class="sheet" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="inT">
     <div class="intro">
@@ -314,8 +318,8 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
 
   <div class="views">
     <section class="view on" id="v-chart">
+      <button class="fsexit" id="fsExit" aria-label="Exit full screen"><svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Exit full screen</button>
       <div class="symsw" id="symsw"><button data-s="gold"><i style="background:#d4a73a"></i>Gold</button><button data-s="silver"><i style="background:#b8bec6"></i>Silver</button><button data-s="btc"><i style="background:#f7931a"></i>BTC</button><button data-s="us100"><i style="background:#2962ff"></i>US100</button><button class="fsbtn" id="fsBtn" aria-label="Full screen chart"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-      <div class="info" id="info"></div>
       <div class="chart" id="chart"></div>
     </section>
     <section class="view" id="v-signal">
@@ -428,7 +432,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">MarketPulse</h2>
-            <p class="note" style="margin:2px 0 0">Version 4.7</p>
+            <p class="note" style="margin:2px 0 0">Version 4.8</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
@@ -501,12 +505,15 @@ function widget(boxId,name,config,credit){
   wrap.appendChild(s);box.appendChild(wrap);
 }
 
+let IND=false;try{IND=localStorage.getItem('goldlive-ind')==='1'}catch(e){}
+let BIG=false;try{BIG=localStorage.getItem('goldlive-bigtxt')==='1'}catch(e){}
+function rebuildChart(){const b=document.getElementById('chart');b.innerHTML='';delete b.dataset.done;LOAD.chart()}
 const LOAD={
   chart(){
-    widget('info','single-quote',{symbol:SYM,width:'100%',locale:'en',colorTheme:TH,isTransparent:true});
+    document.getElementById('chart').classList.toggle('compact',!BIG);
     widget('chart','advanced-chart',{autosize:true,symbol:SYM,interval:'15',timezone:TZ,theme:TH,style:'1',locale:'en',
-      backgroundColor:TH==='light'?'#ffffff':'#0f1115',gridColor:TH==='light'?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)',allow_symbol_change:true,withdateranges:false,hide_volume:false,
-      hide_side_toolbar:false,details:true,hotlist:false,calendar:false,studies:['STD;EMA'],enabled_features:['vert_touch_drag_scroll'],support_host:'https://www.tradingview.com'},true);
+      backgroundColor:TH==='light'?'#ffffff':'#0f1115',gridColor:TH==='light'?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.05)',allow_symbol_change:false,withdateranges:false,hide_volume:!IND,hide_legend:!IND,
+      hide_side_toolbar:false,details:false,hotlist:false,calendar:false,save_image:true,studies:IND?['STD;EMA']:[],enabled_features:['vert_touch_drag_scroll'],support_host:'https://www.tradingview.com'},true);
   },
   signal(){if(ASSET==='gold'){loadPred();loadExtra();loadScalp();loadTD()}widget('signal','technical-analysis',{interval:'15m',width:'100%',height:'100%',isTransparent:true,symbol:SYM,showIntervalTabs:true,displayMode:'multiple',locale:'en',colorTheme:TH},true)},
   news(){widget('news','timeline',{feedMode:'symbol',symbol:SYM,isTransparent:true,displayMode:'regular',width:'100%',height:'100%',colorTheme:TH,locale:'en'},true)},
@@ -1211,8 +1218,9 @@ if(ASSET!=='gold'){const nm=ASSETS[ASSET][1];document.querySelectorAll('#v-signa
   $('altT').textContent=nm+' mode';$('altP').textContent=`MarketPulse's own estimates, ranges, patterns and levels are built for gold only. The TradingView technical rating below is live for ${nm}.`}
 const setSym=v=>{if(v===ASSET)return;try{localStorage.setItem('goldlive-sym',v)}catch(err){}location.reload()};
 $('symsw').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSym(b.dataset.s)});
-$('fsBtn').addEventListener('click',()=>{document.body.classList.add('full');tst('Full screen chart. Tap the button at the bottom right to exit.')});
-$('fsExit').addEventListener('click',()=>{document.body.classList.remove('full')});
+$('fsBtn').addEventListener('click',()=>{document.body.classList.add('full');const r=document.documentElement;try{const q=r.requestFullscreen?r.requestFullscreen({navigationUI:'hide'}):r.webkitRequestFullscreen&&r.webkitRequestFullscreen();if(q&&q.catch)q.catch(()=>{})}catch(err){}});
+$('fsExit').addEventListener('click',()=>{document.body.classList.remove('full');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(err){}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('full')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sym]');if(b)setSym(b.dataset.sym)});
 
 /* ---- Options menu: ⋮ button, long press (phone) or right click (computer) ---- */
@@ -1225,9 +1233,9 @@ function closeMenu(){ctx.hidden=true;ctxBg.hidden=true}
 $('moreBtn').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();openMenu(r.right-230,r.bottom+6)});
 ctxBg.addEventListener('click',closeMenu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-document.addEventListener('contextmenu',e=>{if(e.target.closest('input,textarea'))return;e.preventDefault();openMenu(e.clientX,e.clientY)});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('input,textarea,#chart'))return;e.preventDefault();openMenu(e.clientX,e.clientY)});
 let lp=null;
-document.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('input,textarea,select,button,a,.ctx'))return;
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('input,textarea,select,button,a,.ctx,#v-chart'))return;
   const t=e.touches[0],x=t.clientX,y=t.clientY;lp=setTimeout(()=>{lp=null;openMenu(x,y)},600)},{passive:true});
 ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(lp);lp=null},{passive:true}));
 /* ---- How to use (shown once), disclaimer page, offline notice ---- */
@@ -1259,10 +1267,14 @@ netState();
 
 /* Community link: paste your WhatsApp channel or Telegram link here to show the button */
 const COMMUNITY={url:'',label:'Join our WhatsApp channel'};
+$('txtLbl').textContent=BIG?'Smaller chart text':'Bigger chart text';
+$('indLbl').textContent=IND?'Clean chart (hide EMA and volume)':'Show EMA and volume';
 if(COMMUNITY.url){$('commBtn').hidden=false;$('commLbl').textContent=COMMUNITY.label}
 const goTab=v=>{const b=document.querySelector(`nav.tabs button[data-v="${v}"]`);if(b)b.click()};
 ctx.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;closeMenu();
   if(a==='refresh'){location.reload()}
+  else if(a==='ind'){IND=!IND;try{localStorage.setItem('goldlive-ind',IND?'1':'0')}catch(err){}$('indLbl').textContent=IND?'Clean chart (hide EMA and volume)':'Show EMA and volume';goTab('chart');rebuildChart();tst(IND?'EMA and volume are on.':'Clean chart: candles only.')}
+  else if(a==='txt'){BIG=!BIG;try{localStorage.setItem('goldlive-bigtxt',BIG?'1':'0')}catch(err){}$('txtLbl').textContent=BIG?'Smaller chart text':'Bigger chart text';goTab('chart');rebuildChart();tst(BIG?'Bigger chart text.':'Compact chart: smaller text, more room to draw.')}
   else if(a==='theme'){try{localStorage.setItem('goldlive-theme',TH==='light'?'dark':'light')}catch(err){}location.reload()}
   else if(a==='copy'){try{await navigator.clipboard.writeText(APP_URL);tst('App link copied')}catch(err){tst(APP_URL)}}
   else if(a==='share'){if(navigator.share){try{await navigator.share({title:'MarketPulse',text:'Live gold, silver, Bitcoin and US100 charts, signals and tools by Zentrix IT Solutions',url:APP_URL})}catch(err){}}
