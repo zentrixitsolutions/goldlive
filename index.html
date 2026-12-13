@@ -176,7 +176,18 @@
   .mctools button{height:36px;border:0;border-radius:7px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
   .mctools button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .mctools button.on{background:rgba(212,167,58,.15);color:var(--gold)}.mctools button[hidden]{display:none}
-  .mcmsg[hidden],.mcsel[hidden],.mcmore[hidden]{display:none}
+  .mcmsg[hidden],.mcsel[hidden],.mcmore[hidden],.mcal[hidden],.mcrp[hidden],.mc2[hidden]{display:none}
+  .mc2{flex:0 0 36%;position:relative;border-top:2px solid var(--line);min-height:130px}#mc2In{position:absolute;left:0;right:0;bottom:0;top:28px}
+  .mc2bar{position:absolute;top:0;left:0;right:0;height:28px;display:flex;gap:4px;align-items:center;padding:3px 6px;z-index:2}
+  .mc2bar button{height:22px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--muted);font:inherit;font-size:11px;padding:0 6px;cursor:pointer}
+  .mc2bar button.on{color:var(--ink);border-color:var(--gold)}.mc2bar .x{margin-left:auto}#mc2Px{font-size:11px;color:var(--muted);margin-left:4px}
+  .mcrp{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:7;display:flex;gap:5px;align-items:center;background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:5px 6px;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap}
+  .mcrp button{height:30px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;padding:0 9px;cursor:pointer}.mcrp .del{color:var(--dn)}
+  #mcRpInfo{font-size:11px;color:var(--muted);padding:0 2px}
+  .mcal{position:absolute;left:6px;right:6px;top:38px;z-index:7;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .mcal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.mcal-h button{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}
+  .mcal-r{display:flex;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:12px}.mcal-r span{flex:1}
+  .mcal-r button{height:28px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:11px;padding:0 8px;cursor:pointer}.mcal-r .del{color:var(--dn)}
   .mcohlc{position:absolute;left:8px;top:20px;z-index:4;font-size:11px;color:var(--muted);pointer-events:none;white-space:nowrap}
   .mcsel{top:38px!important}
   .mcmore{position:absolute;right:6px;bottom:6px;z-index:7;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);width:min(330px,calc(100% - 12px))}
@@ -342,7 +353,9 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
       <button class="fsexit" id="fsExit" aria-label="Exit full screen"><svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Exit full screen</button>
       <div class="symsw" id="symsw"><button data-s="gold"><i style="background:#d4a73a"></i>Gold</button><button data-s="silver"><i style="background:#b8bec6"></i>Silver</button><button data-s="btc"><i style="background:#f7931a"></i>BTC</button><button data-s="us100"><i style="background:#2962ff"></i>US100</button><button class="fsbtn" id="fsBtn" aria-label="Full screen chart"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
       <div class="mctf" id="mcTf" hidden><button data-tf="1m">M1</button><button data-tf="5m">M5</button><button data-tf="15m">M15</button><button data-tf="1h">H1</button><button data-tf="4h">H4</button><button data-tf="1d">D1</button><button id="mcMode" class="mode">TradingView</button></div>
-      <div class="mc" id="mc"><div id="mcIn"></div><canvas id="mcOv"></canvas><div class="mcinfo" id="mcInfo"></div><div class="mcohlc" id="mcOhlc"></div><div class="mcsel" id="mcSel" hidden></div><div class="mcmore" id="mcMore" hidden>
+      <div class="mc" id="mc"><div id="mcIn"></div><canvas id="mcOv"></canvas><div class="mcinfo" id="mcInfo"></div><div class="mcohlc" id="mcOhlc"></div><div class="mcsel" id="mcSel" hidden></div><div class="mcal" id="mcAl" hidden></div>
+        <div class="mcrp" id="mcRp" hidden><button data-rp="exit" class="del">Exit</button><button data-rp="back">◀ 1</button><button data-rp="play" id="mcRpPlay">▶ Play</button><button data-rp="next">1 ▶</button><button data-rp="speed" id="mcRpSpd">1x</button><span id="mcRpInfo"></span></div>
+        <div class="mcmore" id="mcMore" hidden>
           <button data-tool="r"><svg viewBox="0 0 24 24"><path d="M4 18L21 6"/><circle cx="4" cy="18" r="1.5"/></svg>Ray</button>
           <button data-tool="c"><svg viewBox="0 0 24 24"><path d="M3 15L15 5M9 20L21 10"/></svg>Channel</button>
           <button data-tool="v"><svg viewBox="0 0 24 24"><path d="M12 3v18"/></svg>Vertical line</button>
@@ -350,6 +363,9 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <button data-tool="x"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Text</button>
           <button data-mt="mag" id="mcMag"><svg viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/></svg>Magnet</button>
           <button data-mt="hide" id="mcHide"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Hide drawings</button>
+          <button data-mt="alerts"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Alerts</button>
+          <button data-mt="split" id="mcSplit"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/></svg>Split view</button>
+          <button data-tool="rp"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.3"/><path d="M4 4v5h5"/><path d="M11 9l4 3-4 3z"/></svg>Replay</button>
           <button data-mt="sess" id="mcSess"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="7" height="12" rx="1"/><rect x="12" y="4" width="9" height="10" rx="1"/></svg>Sessions</button>
           <button data-mt="vol" id="mcVol"><svg viewBox="0 0 24 24"><path d="M5 20v-6M10 20V9M15 20v-8M20 20V5"/></svg>Volume</button>
           <button data-mt="rsi" id="mcRsi"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18" stroke-dasharray="2 2"/><path d="M3 14l4-5 4 6 4-8 6 5"/></svg>RSI</button>
@@ -357,6 +373,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <button data-mt="fit"><svg viewBox="0 0 24 24"><path d="M13 6l6 6-6 6M5 12h14"/></svg>Latest candle</button>
           <button data-mt="clear" class="del"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Delete all</button>
         </div><div class="mcmsg" id="mcMsg" hidden></div></div>
+      <div class="mc2" id="mc2" hidden><div class="mc2bar" id="mc2Bar"><button data-tf2="1m">M1</button><button data-tf2="5m">M5</button><button data-tf2="15m">M15</button><button data-tf2="1h">H1</button><button data-tf2="4h">H4</button><button data-tf2="1d">D1</button><span id="mc2Px"></span><button data-tf2="x" class="x">✕</button></div><div id="mc2In"></div></div>
       <div class="mctools" id="mcTools">
         <button data-tool="cursor" class="on" aria-label="Cursor"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z"/></svg></button>
         <button data-tool="h" aria-label="Horizontal line"><svg viewBox="0 0 24 24"><path d="M3 12h18"/></svg></button>
@@ -489,7 +506,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">MarketPulse</h2>
-            <p class="note" style="margin:2px 0 0">Version 5.5</p>
+            <p class="note" style="margin:2px 0 0">Version 5.6</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
@@ -1355,14 +1372,14 @@ const mcKey=()=>'mp-draw-'+ASSET;
 function mcLoadDraws(){try{MC.draws=(JSON.parse(localStorage.getItem(mcKey())||'[]')||[]).filter(d=>d&&d.type&&Array.isArray(d.pts))}catch(e){MC.draws=[]}MC.saved=JSON.stringify(MC.draws)}
 try{MC.mag=localStorage.getItem('mp-mag')==='1';MC.hide=localStorage.getItem('mp-hide')==='1';MC.sess=localStorage.getItem('mp-sess')!=='0';MC.rsi=localStorage.getItem('mp-rsi')==='1';MC.volOn=localStorage.getItem('mp-vol')!=='0'}catch(e){}
 const MC_TWO=['t','b','f','r','c','m'];
-function mcSave(){const js=JSON.stringify(MC.draws.filter(d=>d.type!=='m'));if(js!==MC.saved){MC.undo.push(MC.saved);if(MC.undo.length>40)MC.undo.shift();MC.saved=js}try{localStorage.setItem(mcKey(),js)}catch(e){}if(ASSET==='gold'&&SRV.url)srvSyncSoon(false)}
+function mcSave(){if(MC2.on)setTimeout(mc2Lines,0);const js=JSON.stringify(MC.draws.filter(d=>d.type!=='m'));if(js!==MC.saved){MC.undo.push(MC.saved);if(MC.undo.length>40)MC.undo.shift();MC.saved=js}try{localStorage.setItem(mcKey(),js)}catch(e){}if(ASSET==='gold'&&SRV.url)srvSyncSoon(false)}
 const mcCol=()=>TH==='light'?{bg:'#ffffff',txt:'#4a5059',grid:'rgba(0,0,0,0.05)',ink:'#131722',sel:'#2962ff',line:'#2962ff'}:{bg:'#0f1115',txt:'#8a919c',grid:'rgba(255,255,255,0.04)',ink:'#e6e8eb',sel:'#4c8dff',line:'#4c8dff'};
 const mcP=v=>v.toFixed(ASSET==='btc'?1:2);
 /* Gold is closed Fri 5 PM to Sun 6 PM New York time and 5–6 PM every day: drop those bars like MT5 does */
 const MC_NYF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',weekday:'short',hour:'2-digit'});
-function mcClosedAt(ms){if(ASSET!=='gold')return false;let w='',h=0;MC_NYF.formatToParts(new Date(ms)).forEach(x=>{if(x.type==='weekday')w=x.value;if(x.type==='hour')h=+x.value%24});
-  if(MC.tf==='1d')return w==='Sat'||w==='Sun';
-  if(MC.tf==='4h')return w==='Sat'||(w==='Sun'&&h<14)||(w==='Fri'&&h>=17);
+function mcClosedAt(ms,tf){tf=tf||MC.tf;if(ASSET!=='gold')return false;let w='',h=0;MC_NYF.formatToParts(new Date(ms)).forEach(x=>{if(x.type==='weekday')w=x.value;if(x.type==='hour')h=+x.value%24});
+  if(tf==='1d')return w==='Sat'||w==='Sun';
+  if(tf==='4h')return w==='Sat'||(w==='Sun'&&h<14)||(w==='Fri'&&h>=17);
   return w==='Sat'||(w==='Fri'&&h>=17)||(w==='Sun'&&h<18)||h===17}
 const mcT=ms=>Math.floor(ms/1000)-new Date(ms).getTimezoneOffset()*60;
 function mcOffNow(){return ASSET==='gold'&&BRK?BRK.off:0}
@@ -1385,7 +1402,7 @@ function mcInd(){const v=!!MC.volOn,r=MC.rsi;MC.e20.applyOptions({visible:!!IND}
   MC.chart.priceScale('vol').applyOptions({scaleMargins:v&&r?{top:0.62,bottom:0.24}:{top:0.82,bottom:0}});MC.sig=''}
 async function mcFetch(tf,limit){if(MC.src==='mt5')return srvBars(tf,limit);const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${MC_SYM[ASSET]}&interval=${tf}&limit=${limit}`);
   if(!r.ok)throw new Error('http');const k=await r.json();return k.map(v=>({t:+v[0],o:+v[1],h:+v[2],l:+v[3],c:+v[4],v:+v[5]}))}
-async function mcLoad(){const tf=MC.tf;$('mcMsg').textContent='Loading '+MC_TFN[tf]+'…';$('mcMsg').hidden=false;
+async function mcLoad(){if(MC.rp)rpExit(true);const tf=MC.tf;$('mcMsg').textContent='Loading '+MC_TFN[tf]+'…';$('mcMsg').hidden=false;
   if(srvOn()&&(!SRV.at||Date.now()-SRV.at>20000))await srvLive();MC.src=srvOn()&&SRV.ok?'mt5':'bn';
   try{const k=(await mcFetch(tf,1000)).filter(b=>!mcClosedAt(b.t));if(tf!==MC.tf)return;
     MC.tfMs=MC_TFMS[tf];MC.bars=k;MC.off=MC.src==='mt5'?0:await mcOffClosed(k);MC.last=k.length?k[k.length-1].c+MC.off:null;mcSetData();mcInd();
@@ -1394,7 +1411,7 @@ async function mcLoad(){const tf=MC.tf;$('mcMsg').textContent='Loading '+MC_TFN[
   catch(e){$('mcMsg').textContent='Could not load the chart. Check your internet, then tap a timeframe again.'}}
 /* Live updates: Binance websocket, falls back to polling every 3 s */
 function mcStop(){try{if(MC.ws){MC.ws.onclose=null;MC.ws.close()}}catch(e){}MC.ws=null;clearInterval(MC.poll);MC.poll=null}
-function mcTick(k){if(!MC.bars.length)return;if(mcClosedAt(k.t)){mcInfo();return}
+function mcTick(k){if(!MC.bars.length||MC.rp)return;if(mcClosedAt(k.t)){mcInfo();return}
   const L=MC.bars[MC.bars.length-1];if(k.t<L.t)return;
   if(k.t===L.t)MC.bars[MC.bars.length-1]=k;else{MC.bars.push(k);MC.ms.push(k.t)}
   const prev=MC.last;MC.last=k.c+MC.off;MC.cs.update(mcBar(k));
@@ -1414,7 +1431,7 @@ function mcLive(){mcStop();const s=MC_SYM[ASSET].toLowerCase(),tf=MC.tf;
     ws.onerror=()=>{clearTimeout(to);pollStart()};ws.onclose=()=>{if(MC.ws===ws){MC.ws=null;pollStart()}}}
   catch(e){pollStart()}}
 function mcInfo(){const el=$('mcInfo');if(!el)return;const nm=ASSET==='gold'?'XAUUSD':'BTCUSD',cl=ASSET==='gold'?mktClosed():'';
-  el.innerHTML=`<b>${nm}</b> · ${MC_TFN[MC.tf]}${MC.last!=null?` · <b>${mcP(MC.last)}</b>`:''}${ASSET==='gold'?(MC.src==='mt5'?' <span>Exness MT5 live</span>':BRK?' <span>broker-matched</span>':' <span>PAXG feed</span>'):''}${cl?` · <span class="dn">Market closed</span>`:''}`}
+  el.innerHTML=`<b>${nm}</b> · ${MC_TFN[MC.tf]}${MC.last!=null?` · <b>${mcP(MC.last)}</b>`:''}${ASSET==='gold'?(MC.src==='mt5'?' <span>Exness MT5 live</span>':BRK?' <span>broker-matched</span>':' <span>PAXG feed</span>'):''}${cl?` · <span class="dn">Market closed</span>`:''}${MC.rp?' · <span style="color:var(--gold)">REPLAY</span>':''}`}
 /* ---- coordinates ---- */
 function mcLogOf(t){const a=MC.ms,n=a.length;if(!n)return null;if(t>=a[n-1])return n-1+(t-a[n-1])/MC.tfMs;if(t<=a[0])return(t-a[0])/MC.tfMs;
   let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(a[m]<=t)lo=m;else hi=m}return lo+Math.min(1,(t-a[lo])/MC.tfMs)}
@@ -1547,10 +1564,11 @@ function mcSnap(pt,x,y){if(!MC.mag||!pt||!MC.bars.length)return pt;const lg=MC.c
   return bd<=40?{t:MC.ms[i],p:best}:pt}
 function mcGrab(on){MC.chart.applyOptions({handleScroll:!on,handleScale:!on})}
 function mcXY(e){const r=$('mc').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
-function mcDown(e){if(!MC.bars.length||e.button>0||e.target.closest('.mcsel,.mcmore'))return;if(!$('mcMore').hidden){$('mcMore').hidden=true}const[x,y]=mcXY(e);if(x>mcPW())return;let pt=mcPt(x,y);if(!pt)return;if(MC.tool!=='cursor')pt=mcSnap(pt,x,y);
+function mcDown(e){if(!MC.bars.length||e.button>0||e.target.closest('.mcsel,.mcmore,.mcal,.mcrp'))return;if(!$('mcMore').hidden){$('mcMore').hidden=true}const[x,y]=mcXY(e);if(x>mcPW())return;let pt=mcPt(x,y);if(!pt)return;if(MC.tool!=='cursor')pt=mcSnap(pt,x,y);
   if(MC.tool==='cursor'){const h=mcHit(x,y);if(!h){if(MC.sel||MC.draws.some(q=>q.type==='m')){MC.sel=null;MC.draws=MC.draws.filter(q=>q.type!=='m');mcSelUI();mcDirty()}return}
     MC.sel=h.d;mcSelUI();mcDirty();MC.drag={h:h.h,d:h.d,start:pt,orig:JSON.parse(JSON.stringify(h.d)),moved:false}}
   else{const t=MC.tool,C=mcCol();
+    if(t==='rp'){const lg=MC.chart.timeScale().coordinateToLogical(x);mcTool('cursor');if(lg!=null)rpStart(Math.round(lg)+1);return}
     if(t==='h'){const d={id:Date.now(),type:'h',pts:[{t:pt.t,p:pt.p}]};MC.draws.push(d);MC.sel=d;mcSave();mcTool('cursor');mcSelUI();mcDirty();MC.drag={h:'all',d,start:pt,orig:JSON.parse(JSON.stringify(d)),moved:false}}
     else if(t==='v'){const d={id:Date.now(),type:'v',pts:[{t:pt.t,p:pt.p}]};MC.draws.push(d);MC.sel=d;mcSave();mcTool('cursor');mcSelUI();mcDirty();MC.drag={h:'all',d,start:pt,orig:JSON.parse(JSON.stringify(d)),moved:false}}
     else if(MC_TWO.includes(t)){if(MC.pend&&MC.pend.wait){MC.pend.pts[1]=pt;mcFinish();}else{MC.pend={id:Date.now(),type:t,pts:[pt,{...pt}],wait:false};MC.drag={h:'new',d:MC.pend,start:pt,moved:false}}mcDirty()}
@@ -1579,7 +1597,7 @@ function mcUp(e){if(MC.drag){e.stopPropagation();const D=MC.drag;MC.drag=null;
 function mcFinish(){const d=MC.pend;MC.pend=null;delete d.wait;if(d.type==='c'&&!d.off){const a=MC.bars.slice(-20),rg=a.reduce((s2,b)=>s2+(b.h-b.l),0)/Math.max(1,a.length);d.off=-Math.max(Math.abs(d.pts[1].p-d.pts[0].p)*0.4,rg*3)}MC.draws.push(d);MC.sel=d;mcSave();mcTool('cursor');mcSelUI();MC.grab=false;mcGrab(false)}
 /* ---- toolbar ---- */
 function mcTool(t){MC.tool=t;if(t==='cursor'&&MC.pend){MC.pend=null;mcDirty()}
-  document.querySelectorAll('#mcTools [data-tool],#mcMore [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));$('mcMoreBtn').classList.toggle('on',['r','c','v','m','x'].includes(t));mcGrab(t!=='cursor')}
+  document.querySelectorAll('#mcTools [data-tool],#mcMore [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));$('mcMoreBtn').classList.toggle('on',['r','c','v','m','x','rp'].includes(t));mcGrab(t!=='cursor')}
 function mcSelUI(){const d=MC.sel,el=$('mcSel');if(!d){el.hidden=true;return}el.hidden=false;
   const cols=['#4c8dff','#d4a73a','#22ab94','#f23645','#9c6bff'];
   el.innerHTML=`${mcCanAl(d)?`<button data-sa="alert" class="${d.al?'on':''}">🔔 ${d.al?'Alert on':'Alert'}</button>`:''}${d.type==='p'?`<button data-sa="flip">${d.side>0?'Buy → Sell':'Sell → Buy'}</button><button data-sa="copy">Copy order</button>`:''}${d.type!=='p'?cols.map(c=>`<i data-sc="${c}" style="background:${c}"></i>`).join(''):''}<button data-sa="del" class="del">Delete</button>`}
@@ -1590,10 +1608,11 @@ $('mcSel').addEventListener('click',async e=>{const d=MC.sel;if(!d)return;const 
   else if(a.sa==='flip'){d.side=-d.side;const R=Math.abs(d.e-d.sl),RW=Math.abs(d.tp-d.e);d.sl=d.e-d.side*R;d.tp=d.e+d.side*RW;mcSave();mcSelUI();mcDirty()}
   else if(a.sa==='copy'){const nm=ASSET==='gold'?'XAUUSD':'BTCUSD',typ=MC.last==null?'':(d.side>0?(d.e<MC.last?' Limit':' Stop'):(d.e>MC.last?' Limit':' Stop'));
     const txt=`${nm} ${d.side>0?'Buy':'Sell'}${typ} ${mcP(d.e)} SL ${mcP(d.sl)} TP ${mcP(d.tp)} Lot ${mcLot(d.e,d.sl).toFixed(2)}`;try{await navigator.clipboard.writeText(txt);tst('Copied: '+txt)}catch(err){tst(txt)}}});
+const MC_TIP0={rp:'Replay: tap the candle where the practice should start. Later candles are hidden.'};
 const MC_TIP={h:'Tap a price on the chart.',t:'Trend line: drag on the chart, or tap two points.',b:'Zone box: drag on the chart, or tap two corners.',f:'Fibonacci: drag from the swing high to the swing low (or low to high).',
   long:'Tap the entry price on the chart.',short:'Tap the entry price on the chart.',r:'Ray: drag from the start point in the direction of the line.',c:'Channel: draw the first line, then drag the middle dot to set the width.',
   v:'Tap the candle to mark its time.',m:'Ruler: drag between two points.',x:'Tap where the text should go.'};
-function mcToolBtn(b){const t=b.dataset.tool;$('mcMore').hidden=true;mcTool(MC.tool===t?'cursor':t);if(MC.tool!=='cursor'&&MC_TIP[t])tst(MC_TIP[t])}
+function mcToolBtn(b){const t=b.dataset.tool;$('mcMore').hidden=true;mcTool(MC.tool===t?'cursor':t);if(MC.tool!=='cursor'&&(MC_TIP[t]||MC_TIP0[t]))tst(MC_TIP[t]||MC_TIP0[t])}
 function mcMt(a,b){
   if(a==='lv'){MCLV=!MCLV;try{localStorage.setItem('mp-levels',MCLV?'1':'0')}catch(err){}b.classList.toggle('on',MCLV);mcLevels(true);tst(MCLV?'App levels on the chart.':'App levels hidden.')}
   else if(a==='more'){$('mcMore').hidden=!$('mcMore').hidden}
@@ -1601,6 +1620,8 @@ function mcMt(a,b){
   else if(a==='mag'){MC.mag=!MC.mag;try{localStorage.setItem('mp-mag',MC.mag?'1':'0')}catch(err){}b.classList.toggle('on',MC.mag);tst(MC.mag?'Magnet on: points stick to candle open, high, low and close.':'Magnet off.')}
   else if(a==='hide'){MC.hide=!MC.hide;try{localStorage.setItem('mp-hide',MC.hide?'1':'0')}catch(err){}b.classList.toggle('on',MC.hide);MC.sel=null;mcSelUI();mcDirty();$('mcMore').hidden=true;tst(MC.hide?'Drawings hidden. Tap Hide drawings again to show them.':'Drawings shown.')}
   else if(a==='clear'){$('mcMore').hidden=true;if(!MC.draws.length){tst('Nothing drawn yet.');return}if(confirm('Delete all drawings on this chart?')){MC.draws=[];MC.sel=null;mcSave();mcSelUI();mcDirty();tst('All deleted. Tap Undo to bring them back.')}}
+  else if(a==='alerts'){$('mcMore').hidden=true;mcAlList()}
+  else if(a==='split'){$('mcMore').hidden=true;MCSPLIT=!MCSPLIT;try{localStorage.setItem('mp-split',MCSPLIT?'1':'0')}catch(err){}b.classList.toggle('on',MCSPLIT);mc2Show(MCSPLIT)}
   else if(a==='sess'){MC.sess=!MC.sess;try{localStorage.setItem('mp-sess',MC.sess?'1':'0')}catch(err){}b.classList.toggle('on',MC.sess);MC.sig='';tst(MC.sess?'Sessions on (M1 to H1): Asia, London, New York with their high and low.':'Sessions hidden.')}
   else if(a==='vol'){MC.volOn=!MC.volOn;try{localStorage.setItem('mp-vol',MC.volOn?'1':'0')}catch(err){}b.classList.toggle('on',MC.volOn);mcInd();tst(MC.volOn?'Volume on, below the candles.':'Volume hidden.')}
   else if(a==='rsi'){MC.rsi=!MC.rsi;try{localStorage.setItem('mp-rsi',MC.rsi?'1':'0')}catch(err){}b.classList.toggle('on',MC.rsi);mcInd();tst(MC.rsi?'RSI 14 at the bottom of the chart.':'RSI hidden.')}
@@ -1630,7 +1651,7 @@ function mcLevels(force){if(!MC.cs)return;MC.lines.forEach(l=>{try{MC.cs.removeP
   if(r&&isFinite(r.pdh)){add(r.pdh,'PDH','#8a919c',3);add(r.pdl,'PDL','#8a919c',3)}
   PIV.filter(q=>q.n==='P'||q.n==='R1'||q.n==='S1').forEach(q=>add(q.v,q.n,'rgba(212,167,58,.8)',3));
   if(LV.last&&LV.last.pzs)LV.last.pzs.forEach(q=>add(q.v,'Panic','#ff9800',1))}
-setInterval(()=>{if(MC.on&&!document.hidden){mcLevels(true);const o=MC.src==='mt5'?0:mcOffNow();if(MC.bars.length&&!mktClosed()&&Math.abs(o-MC.off)>=0.05){MC.off=o;MC.last=MC.bars[MC.bars.length-1].c+o;mcSetData();mcLevels(false)}mcInfo()}},30000);
+setInterval(()=>{if(MC.on&&!document.hidden&&!MC.rp){mcLevels(true);const o=MC.src==='mt5'?0:mcOffNow();if(MC.bars.length&&!mktClosed()&&Math.abs(o-MC.off)>=0.05){MC.off=o;MC.last=MC.bars[MC.bars.length-1].c+o;mcSetData();mcLevels(false)}mcInfo()}},30000);
 /* ---- setup and switching ---- */
 function mcInit(){if(MC.chart)return;const C=mcCol(),box=$('mcIn');
   MC.chart=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{type:'solid',color:C.bg},textColor:C.txt,fontSize:11,attributionLogo:true},
@@ -1649,20 +1670,74 @@ function mcInit(){if(MC.chart)return;const C=mcCol(),box=$('mcIn');
   const m=$('mc');m.addEventListener('pointerdown',mcDown,{capture:true});m.addEventListener('pointermove',mcMove,{capture:true});
   m.addEventListener('pointerup',mcUp,{capture:true});m.addEventListener('pointercancel',mcUp,{capture:true});
   ['touchstart','mousedown','touchmove','mousemove'].forEach(ev=>m.addEventListener(ev,e=>{if(MC.drag||(MC.grab&&MC.tool!=='cursor')){e.stopPropagation();if(e.cancelable&&ev.startsWith('touch'))e.preventDefault()}},{capture:true,passive:false}));
-  $('mcMag').classList.toggle('on',MC.mag);$('mcHide').classList.toggle('on',MC.hide);$('mcSess').classList.toggle('on',MC.sess);$('mcRsi').classList.toggle('on',MC.rsi);$('mcVol').classList.toggle('on',MC.volOn);
+  $('mcMag').classList.toggle('on',MC.mag);$('mcHide').classList.toggle('on',MC.hide);$('mcSess').classList.toggle('on',MC.sess);$('mcRsi').classList.toggle('on',MC.rsi);$('mcVol').classList.toggle('on',MC.volOn);$('mcSplit').classList.toggle('on',MCSPLIT);
   MC.chart.subscribeCrosshairMove(prm=>{const el=$('mcOhlc');const v=prm&&prm.time&&prm.seriesData?prm.seriesData.get(MC.cs):null;
     if(!v||v.open==null){el.textContent='';return}const ch=v.close-v.open;el.innerHTML=`O <b>${mcP(v.open)}</b> H <b>${mcP(v.high)}</b> L <b>${mcP(v.low)}</b> C <b class="${ch>=0?'up':'dn'}">${mcP(v.close)}</b>`});
   mcLoadDraws();mcInd();$('mcTf').querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('on',x.dataset.tf===MC.tf));
   $('mcTools').querySelector('[data-mt="lv"]').classList.toggle('on',MCLV);$('mcTools').querySelector('[data-mt="lv"]').hidden=ASSET!=='gold';
-  document.addEventListener('visibilitychange',()=>{if(!MC.on)return;if(document.hidden)mcStop();else mcLoad()});
+  document.addEventListener('visibilitychange',()=>{if(!MC.on||MC.rp)return;if(document.hidden){mcStop();mc2Stop()}else{mcLoad();if(MCSPLIT)mc2Load()}});
   MC.ready=true}
 function mcShow(){const own=mcOwn(),mine=own&&CHM==='mine';document.body.classList.toggle('mine',mine);$('mcTf').hidden=!own;
   $('mcMode').textContent=mine?'TradingView':'My chart';
   if(mine){if(typeof LightweightCharts==='undefined'){$('mcMsg').hidden=false;$('mcMsg').textContent='Chart library did not load. Check your internet and refresh.';return}
-    mcInit();if(!MC.on){MC.on=true;const want=srvOn()&&SRV.ok?'mt5':'bn';if(!MC.bars.length||want!==MC.src)mcLoad();else{mcLive();mcInfo()}}if(!MC.raf)MC.raf=requestAnimationFrame(mcLoop)}
-  else{MC.on=false;mcStop();tvChart()}}
+    mcInit();if(!MC.on){MC.on=true;const want=srvOn()&&SRV.ok?'mt5':'bn';if(MC.rp){mcInfo()}else if(!MC.bars.length||want!==MC.src)mcLoad();else{mcLive();mcInfo()}}if(!MC.raf)MC.raf=requestAnimationFrame(mcLoop);mc2Show(MCSPLIT)}
+  else{MC.on=false;mcStop();mc2Show(false);tvChart()}}
 function mcSetMode(m){CHM=m;try{localStorage.setItem('mp-chartmode',m)}catch(e){}mcShow()}
-tabs.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v!=='chart'&&MC.on){MC.on=false;mcStop()}}));
+tabs.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v!=='chart'&&MC.on){MC.on=false;mcStop();mc2Stop();if(MC.rp&&MC.rp.timer){clearInterval(MC.rp.timer);MC.rp.timer=null;$('mcRpPlay').textContent='▶ Play'}}}));
+/* ---- Split view: a second, smaller chart with another timeframe ---- */
+const MC2={chart:null,cs:null,tf:'5m',on:false,poll:null,lines:[],bars:[]};
+try{const t=localStorage.getItem('mp-tf2');if(MC_TFMS[t])MC2.tf=t}catch(e){}
+let MCSPLIT=false;try{MCSPLIT=localStorage.getItem('mp-split')==='1'}catch(e){}
+function mc2Init(){if(MC2.chart)return;const C=mcCol();
+  MC2.chart=LightweightCharts.createChart($('mc2In'),{autoSize:true,layout:{background:{type:'solid',color:C.bg},textColor:C.txt,fontSize:10,attributionLogo:false},
+    grid:{vertLines:{color:C.grid},horzLines:{color:C.grid}},rightPriceScale:{borderVisible:false,scaleMargins:{top:0.08,bottom:0.08}},
+    timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:4,barSpacing:6,minBarSpacing:1.5},crosshair:{mode:0},localization:{priceFormatter:p=>mcP(p)},kineticScroll:{touch:true,mouse:false}});
+  MC2.cs=MC2.chart.addCandlestickSeries({upColor:'#22ab94',downColor:'#f23645',borderVisible:false,wickUpColor:'#22ab94',wickDownColor:'#f23645'})}
+const mc2Bar=k=>({time:mcT(k.t),open:k.o+MC.off,high:k.h+MC.off,low:k.l+MC.off,close:k.c+MC.off});
+function mc2Stop(){clearInterval(MC2.poll);MC2.poll=null}
+async function mc2Load(){const tf=MC2.tf;mc2Stop();$('mc2Bar').querySelectorAll('[data-tf2]').forEach(b=>b.classList.toggle('on',b.dataset.tf2===tf));
+  try{const k=(await mcFetch(tf,500)).filter(b=>!mcClosedAt(b.t,tf));if(tf!==MC2.tf)return;MC2.bars=k;MC2.cs.setData(k.map(mc2Bar));
+    MC2.chart.timeScale().setVisibleLogicalRange({from:Math.max(0,k.length-70),to:k.length+4});mc2Lines()}catch(e){$('mc2Px').textContent='Could not load'}
+  MC2.poll=setInterval(async()=>{if(document.hidden||!MC2.on||MC.rp)return;try{const k=await mcFetch(tf,2);if(tf!==MC2.tf)return;
+    k.forEach(b=>{if(mcClosedAt(b.t,tf)||!MC2.bars.length)return;const L=MC2.bars[MC2.bars.length-1];if(b.t<L.t)return;if(b.t===L.t)MC2.bars[MC2.bars.length-1]=b;else MC2.bars.push(b);MC2.cs.update(mc2Bar(b))})}catch(e){}},3000)}
+function mc2Lines(){if(!MC2.cs)return;MC2.lines.forEach(l=>{try{MC2.cs.removePriceLine(l)}catch(e){}});MC2.lines=[];if(MC.hide)return;
+  const add=(v,c,st,t)=>{if(isFinite(v))MC2.lines.push(MC2.cs.createPriceLine({price:v,color:c,lineWidth:1,lineStyle:st,axisLabelVisible:true,title:t||''}))};
+  MC.draws.forEach(d=>{if(d.type==='h')add(d.pts[0].p,d.c||'#4c8dff',d.al?2:0,d.al?'🔔':'');if(d.type==='p'){add(d.e,'#8a919c',0,d.side>0?'BUY':'SELL');add(d.sl,'#f23645',0,'SL');add(d.tp,'#22ab94',0,'TP')}})}
+function mc2Show(on){const el=$('mc2');if(!el)return;if(!on||!document.body.classList.contains('mine')){el.hidden=true;MC2.on=false;mc2Stop();return}
+  el.hidden=false;MC2.on=true;mc2Init();mc2Load()}
+$('mc2Bar').addEventListener('click',e=>{const b=e.target.closest('[data-tf2]');if(!b)return;const t=b.dataset.tf2;
+  if(t==='x'){MCSPLIT=false;try{localStorage.setItem('mp-split','0')}catch(err){}$('mcSplit').classList.remove('on');mc2Show(false);return}
+  if(t===MC2.tf)return;MC2.tf=t;try{localStorage.setItem('mp-tf2',t)}catch(err){}mc2Load()});
+/* ---- Bar replay: hide later candles and step through them to practise reading the chart ---- */
+function rpStart(idx){const n=MC.bars.length;if(n<60){tst('Not enough candles for replay.');return}idx=Math.max(30,Math.min(n-1,idx));mcStop();
+  MC.rp={all:MC.bars.slice(),idx,timer:null,spd:1};MC.sel=null;mcSelUI();$('mcRp').hidden=false;rpApply(true);
+  tst('Replay: read the chart, draw your plan, then tap 1 ▶ to see what happened next.')}
+function rpApply(first){const R=MC.rp;MC.bars=R.all.slice(0,R.idx);MC.last=MC.bars[MC.bars.length-1].c+MC.off;mcSetData();
+  if(MC2.on&&MC2.bars.length){const lt=MC.bars[MC.bars.length-1].t;MC2.cs.setData(MC2.bars.filter(b=>b.t<=lt).map(mc2Bar))}
+  if(first)MC.chart.timeScale().setVisibleLogicalRange({from:Math.max(0,R.idx-70),to:R.idx+12});
+  const d=new Date(MC.bars[MC.bars.length-1].t);$('mcRpInfo').textContent=d.toLocaleDateString([],{day:'numeric',month:'short'})+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});mcInfo();mcDirty()}
+function rpStep(k){const R=MC.rp;if(!R)return;const ni=R.idx+k;if(ni<30)return;if(ni>R.all.length){rpPause();tst('Replay reached the latest candle.');return}R.idx=ni;rpApply(false)}
+function rpPause(){const R=MC.rp;if(R&&R.timer){clearInterval(R.timer);R.timer=null}$('mcRpPlay').textContent='▶ Play'}
+function rpExit(silent){const R=MC.rp;if(!R)return;rpPause();MC.bars=R.all;MC.rp=null;$('mcRp').hidden=true;MC.last=MC.bars[MC.bars.length-1].c+MC.off;mcSetData();
+  if(MC2.on&&MC2.bars.length)MC2.cs.setData(MC2.bars.map(mc2Bar));
+  if(!silent){MC.chart.timeScale().scrollToRealTime();mcLive();tst('Back to the live chart.')}mcInfo();mcDirty()}
+$('mcRp').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b||!MC.rp)return;const a=b.dataset.rp,R=MC.rp;
+  if(a==='exit')rpExit(false);else if(a==='next'){rpPause();rpStep(1)}else if(a==='back'){rpPause();rpStep(-1)}
+  else if(a==='play'){if(R.timer)rpPause();else{R.timer=setInterval(()=>rpStep(1),1000/R.spd);b.textContent='⏸ Pause'}}
+  else if(a==='speed'){R.spd=R.spd===1?2:R.spd===2?5:1;b.textContent=R.spd+'x';if(R.timer){clearInterval(R.timer);R.timer=setInterval(()=>rpStep(1),1000/R.spd)}}});
+$('mcRp').addEventListener('pointerdown',e=>e.stopPropagation(),{capture:true});
+/* ---- Alerts list ---- */
+function mcAlList(){const el=$('mcAl'),L=MC.draws.filter(d=>mcCanAl(d)&&d.al);
+  el.innerHTML=`<div class="mcal-h"><b>Active alerts (${L.length})</b><button data-al="close" aria-label="Close">✕</button></div>`+
+    (L.length?L.map(d=>`<div class="mcal-r"><span>${d.type==='h'?'Line':'Trend line'} <b>${mcP(mcLineP(d))}</b><br><small class="note">${d.dir==='down'?'rings when price falls to it':'rings when price rises to it'}</small></span><button data-al="go" data-id="${d.id}">Show</button><button data-al="off" data-id="${d.id}">Off</button><button data-al="del" data-id="${d.id}" class="del">Delete</button></div>`).join('')
+      :'<p class="note">No alerts yet. Tap a line or trend line on the chart, then 🔔 Alert.</p>')+
+    `<p class="note" style="margin-bottom:0">${SRV.url?'Synced to your server: they ring even with the app closed.':'They ring while the app is open. Connect your server in Tools to get them with the app closed.'}</p>`;el.hidden=false}
+$('mcAl').addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(!b)return;const a=b.dataset.al;if(a==='close'){$('mcAl').hidden=true;return}
+  const d=MC.draws.find(q=>String(q.id)===b.dataset.id);if(!d)return;
+  if(a==='go'){$('mcAl').hidden=true;MC.sel=d;mcSelUI();const p=mcLineP(d),y=mcY(p);if(y==null||y<0||y>$('mc').clientHeight)MC.cs.priceScale().applyOptions({autoScale:true});MC.chart.timeScale().scrollToRealTime();mcDirty()}
+  else if(a==='off'){d.al=false;mcSave();mcSelUI();mcDirty();mcAlList()}
+  else if(a==='del'){MC.draws=MC.draws.filter(q=>q!==d);if(MC.sel===d)MC.sel=null;mcSave();mcSelUI();mcDirty();mcAlList()}});
+$('mcAl').addEventListener('pointerdown',e=>e.stopPropagation(),{capture:true});
 /* ================= My MT5 server: Exness candles from the EA, and alerts that reach the phone when the app is closed ================= */
 const SRV={url:'',key:'',ok:false,live:null,at:0,fails:0};
 try{const z=JSON.parse(localStorage.getItem('mp-srv')||'null');if(z&&z.url){SRV.url=String(z.url).replace(/\/+$/,'');SRV.key=String(z.key||'')}}catch(e){}
