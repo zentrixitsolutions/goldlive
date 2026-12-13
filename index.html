@@ -109,6 +109,7 @@
   .ctx button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
   .ctx button:hover,.ctx button:active{background:var(--bg)}
   .ctx svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .ctx button[hidden]{display:none}
   .ctx hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
   .tst{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
   .tst.show{opacity:1}
@@ -196,6 +197,7 @@
   .tags button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
   .tags button.on{border-color:var(--gold);color:var(--ink);background:rgba(212,167,58,.12)}
   .tg{color:var(--gold)}
+  #brkManual[hidden]{display:none}
   .brk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
   .brk .primary{margin:0;height:44px;padding:0 18px;width:auto}
   .brk-on{margin:10px 0 0;font-size:14px}.brk-on b{color:var(--gold)}
@@ -215,6 +217,17 @@
   .setup.buy{border-color:rgba(41,98,255,.55)}.setup.sell{border-color:rgba(239,83,80,.55)}
   .setup dt{float:left;clear:left;width:112px;color:var(--muted);font-size:14px}.setup dd{margin:0 0 0 112px;font-weight:600}
   .nt{font-size:22px;font-weight:800;color:var(--muted)}
+  .lvl{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--bg)}
+  .lvl.near{border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,167,58,.25)}
+  .lvl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .lvl-h b{font-size:18px}.lvl-h .stars{color:var(--gold);letter-spacing:2px;font-size:14px}
+  .lvl-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px;font-size:13px}
+  .lvl-g span{display:block;color:var(--muted);font-size:11px}.lvl-g b{white-space:nowrap}
+  .lvl small{display:block;color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:6px}
+  .tag.w{background:rgba(38,166,154,.16);color:var(--up)}.tag.c{background:rgba(212,167,58,.16);color:var(--gold)}.tag.n{background:rgba(212,167,58,.25);color:var(--gold)}
+  body.simple .pro{display:none!important}
+  #viewSw{grid-column:1/-1}
   .banner{padding:10px 12px;border-radius:8px;background:rgba(212,167,58,.12);color:var(--gold);font-size:14px;margin-bottom:12px}
 </style>
 <script>
@@ -256,6 +269,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
     <button data-act="journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6"/></svg>Add trade to journal</button>
     <button data-act="intro"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg>How to use</button>
     <button data-act="legal"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Disclaimer and privacy</button>
+    <button data-act="community" id="commBtn" hidden><svg viewBox="0 0 24 24"><path d="M4 18v-1a5 5 0 0 1 10 0v1M9 8a3 3 0 1 0 0 .01M17 11a2.5 2.5 0 1 0 0 .01M16 15.5a4 4 0 0 1 4 3.5"/></svg><span id="commLbl">Join our community</span></button>
     <button data-act="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About MarketPulse</button>
   </div>
   <div class="tst" id="tst" role="status" aria-live="polite"></div>
@@ -289,11 +303,11 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
       <ul>
         <li>MarketPulse has no sign-up and does not collect your name, email, phone number or location.</li>
         <li>Your trade journal, theme and calculator settings are saved only on your own device. They are never sent to us. Clearing your browser data or removing the app deletes them.</li>
-        <li>To show live data, the app loads content from TradingView (charts, quotes, news, calendar and technical ratings) and Binance public market data (prices for signals). These services receive standard technical information, such as your IP address, under their own privacy policies.</li>
+        <li>To show live data, the app loads content from TradingView (charts, quotes, news, calendar and technical ratings) and Binance public market data (prices for signals) and xaus.com (live gold spot price, used to match your broker's price). These services receive standard technical information, such as your IP address, under their own privacy policies.</li>
         <li>MarketPulse shows no ads. It counts visits anonymously with Cloudflare Web Analytics, which uses no cookies and does not track individual visitors. This tells us only how many people use the app, from which countries and on which devices.</li>
       </ul>
       <h3>Third-party data</h3>
-      <p>Market data, charts and news are provided by TradingView. Signal calculations use Binance public market data. Visit counts use Cloudflare Web Analytics. These providers are not affiliated with Zentrix IT Solutions.</p>
+      <p>Market data, charts and news are provided by TradingView. Signal calculations use Binance public market data. The automatic broker price uses the gold spot rate from xaus.com. Visit counts use Cloudflare Web Analytics. These providers are not affiliated with Zentrix IT Solutions.</p>
       <p class="note">© Zentrix IT Solutions</p>
     </div>
   </div>
@@ -306,6 +320,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
     </section>
     <section class="view" id="v-signal">
       <div class="pad" style="padding-bottom:0">
+        <div class="tfp mode" id="viewSw" style="margin:0 0 12px"><button data-view="simple">Simple</button><button data-view="pro">Pro (all tools)</button></div>
         <div class="card" id="silverNote" hidden>
           <h2 style="margin:0 0 6px" id="altT">Silver mode</h2>
           <p style="margin:0" id="altP">MarketPulse's own estimates, ranges, patterns and levels are built for gold only.</p>
@@ -313,50 +328,56 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
         </div>
         <div class="card" id="brkCard">
           <h2 style="margin:0 0 4px">My broker price</h2>
-          <p class="note" style="margin:0 0 8px">Type the gold price your MT5 or broker app (for example Exness) shows right now. MarketPulse will then show levels, stop loss and target in your broker's prices.</p>
-          <div class="brk"><div><label for="brkIn">Broker's XAUUSD price now</label><input id="brkIn" type="number" inputmode="decimal" step="0.001" placeholder="3789.42"></div><button class="primary" id="brkSave">Set</button></div>
+          <p class="note" style="margin:0 0 8px">Shows levels, stop loss and target in the same prices as your MT5. Automatic follows the live gold spot price by itself, so you never need to type it.</p>
+          <div class="tfp mode" id="brkMode"><button data-bm="auto">Automatic</button><button data-bm="manual">Type it myself</button></div>
+          <div class="brk" id="brkManual"><div><label for="brkIn">Broker's XAUUSD price now</label><input id="brkIn" type="number" inputmode="decimal" step="0.001" placeholder="3789.42"></div><button class="primary" id="brkSave">Set</button></div>
           <p class="err" id="brkErr"></p>
           <div id="brkState"></div>
         </div>
         <div class="card">
           <div class="ph"><div><h2 style="margin:0">Top-down setup</h2><small class="note" style="margin:0">Reads H4 → H1 → M15 → M5 → M1 together</small></div></div>
+          <div class="tfp mode" id="tdMode"><button data-tm="aplus">A+ only (1–2 a day)</button><button data-tm="all">All setups</button></div>
           <div id="td"><p class="note">Reading every timeframe…</p></div>
         </div>
         <div class="card">
+          <div class="ph"><div><h2 style="margin:0">Trade levels for today</h2><small class="note" style="margin:0">Pending orders planned from the chart, like a trader marks them</small></div></div>
+          <div id="lv"><p class="note">Marking the levels…</p></div>
+        </div>
+        <div class="card pro">
           <div class="ph"><div><h2 style="margin:0">Candle reader</h2><small class="note" id="rdCd" style="margin:0"></small></div>
             <div class="tfp" id="rtf"><button data-tf="5m">5m</button><button data-tf="15m" class="on">15m</button><button data-tf="1h">1h</button></div></div>
           <div id="reader"><p class="note">Reading the candles…</p></div>
         </div>
-        <div class="card" id="chk"><h2 style="margin:0">Pre-trade checklist</h2><p class="note">Loading…</p></div>
+        <div class="card pro" id="chk"><h2 style="margin:0">Pre-trade checklist</h2><p class="note">Loading…</p></div>
         <div class="card">
           <div class="ph"><div><h2 style="margin:0">Scalping</h2><small class="note" id="scAgo" style="margin:0"></small></div>
             <div class="tfp" id="stf"><button data-tf="1m" class="on">1m</button><button data-tf="5m">5m</button></div></div>
           <div id="scalp"><p class="note">Loading fast candles…</p></div>
           <label class="spr" for="sprIn">Your spread in $ (Exness gold is often 0.10 to 0.30) <input id="sprIn" type="number" inputmode="decimal" step="0.01" min="0" value="0.20"></label>
         </div>
-        <div class="card">
+        <div class="card pro">
           <div class="ph"><h2 style="margin:0">All timeframes</h2></div>
           <div id="mtf"><p class="note">Loading market data…</p></div>
         </div>
-        <div class="card">
+        <div class="card pro">
           <h2 style="margin:0 0 4px">Today's range</h2>
           <div id="rng"><p class="note">Loading…</p></div>
         </div>
-        <div class="card">
+        <div class="card pro">
           <div class="ph"><h2 style="margin:0">Next move estimate</h2>
             <div class="tfp" id="ptf"><button data-tf="5m">5m</button><button data-tf="15m" class="on">15m</button><button data-tf="1h">1h</button></div></div>
           <div class="tfp mode" id="pmode"><button data-m="safe" class="on">High win rate</button><button data-m="normal">Big target</button></div>
           <div class="tfp mode" id="pflt"><button data-f="1" class="on">4h trend filter on</button><button data-f="0">Filter off</button></div>
           <div id="pred"><p class="note">Loading market data…</p></div>
         </div>
-        <div class="card" id="pat"><h2 style="margin:0">Candle patterns</h2><p class="note">Loading…</p></div>
-        <div class="card">
+        <div class="card pro" id="pat"><h2 style="margin:0">Candle patterns</h2><p class="note">Loading…</p></div>
+        <div class="card pro">
           <h2 style="margin:0 0 8px">Today's support and resistance</h2>
           <div id="piv"><p class="note">Loading levels…</p></div>
         </div>
-        <h2 style="margin:6px 0 0">TradingView technical rating</h2>
+        <h2 class="pro" style="margin:6px 0 0">TradingView technical rating</h2>
       </div>
-      <div id="signal" style="flex:none;height:460px"></div>
+      <div id="signal" class="pro" style="flex:none;height:460px"></div>
     </section>
     <section class="view" id="v-news"><div class="fill" id="news"></div></section>
     <section class="view" id="v-cal"><div class="fill" id="cal"></div></section>
@@ -407,7 +428,7 @@ document.querySelector('meta[name=theme-color]').setAttribute('content',th==='li
           <img class="appimg" src="icon-192.png" alt="" width="56" height="56" style="flex:none">
           <div>
             <h2 style="margin:0">MarketPulse</h2>
-            <p class="note" style="margin:2px 0 0">Version 4.2</p>
+            <p class="note" style="margin:2px 0 0">Version 4.7</p>
             <p style="margin:8px 0 6px">Developed by</p>
             <span class="zbadge"><img src="zentrix-logo.png" alt="Zentrix IT Solutions" width="200" height="55"></span>
             <p class="note">Market data by TradingView. This app is for information only and is not financial advice.</p>
@@ -551,7 +572,8 @@ $('yr').textContent=new Date().getFullYear();
 
 /* ---- Next move estimate (indicator based; uses PAXG/USDT from Binance, which tracks the gold price) ---- */
 const P={tf:'15m',m:'safe',f:1,busy:false,timer:null,cache:null,at:0};
-let BRK=null;try{const z=JSON.parse(localStorage.getItem('goldlive-broker')||'null');if(z&&isFinite(z.off)&&isFinite(z.at)&&Math.abs(z.off)<200)BRK={off:+z.off,at:+z.at}}catch(e){}
+let BRKMODE='auto';try{if(localStorage.getItem('goldlive-brkmode')==='manual')BRKMODE='manual'}catch(e){}
+let BRK=null;try{const z=JSON.parse(localStorage.getItem('goldlive-broker')||'null');if(z&&isFinite(z.off)&&isFinite(z.at)&&Math.abs(z.off)<200)BRK={off:+z.off,at:+z.at,mode:z.mode==='auto'?'auto':'manual'};if(BRK&&BRK.mode!==BRKMODE)BRK=null}catch(e){}
 const bp=v=>v+(BRK?BRK.off:0),bpf=v=>bp(v).toFixed(2),SRC=()=>BRK?"your broker's prices":'PAXG/USDT prices';
 const MODES={safe:{tp:0.6,sl:1.4,name:'High win rate'},normal:{tp:1.5,sl:1,name:'Big target'}};
 const TF3=['5m','15m','1h'];
@@ -735,9 +757,28 @@ function confirmLTF(d,x,side,z,name){const n=d.c.length,i=n-2,out=[];let touched
   if(touched&&side>0&&lastH!==null&&d.c[i]>lastH)out.push(name+' break of structure up');
   if(touched&&side<0&&lastL!==null&&d.c[i]<lastL)out.push(name+' break of structure down');
   return{touched,list:touched?[...new Set(out)]:[],sweepX:touched?sweepX:null}}
+/* ---- High-impact USD news (official BLS and Federal Reserve schedules, New York time) ---- */
+const NEWS=(()=>{const et=(s,h,mi,n,after)=>{const[y,m,d]=s.split('-').map(Number);let t=Date.UTC(y,m-1,d,h+5,mi);if(+zoneParts('America/New_York',new Date(t)).hour%24!==h)t-=36e5;return{t,n,after:after||30}},L=[];
+  ['2027-01-13','2027-02-11','2027-03-10','2027-04-13','2027-05-12','2027-06-10','2027-07-14','2027-08-11','2027-09-14','2027-10-14','2027-11-10','2027-12-10'].forEach(s=>L.push(et(s,8,30,'US CPI (inflation)')));
+  ['2027-01-08','2027-02-05','2027-03-05','2027-04-02','2027-05-07','2027-06-04','2027-07-02','2027-08-06','2027-09-03','2027-10-08','2027-11-05','2027-12-03'].forEach(s=>L.push(et(s,8,30,'US jobs report (NFP)')));
+  ['2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-11-17'].forEach(s=>L.push(et(s,14,0,'Fed rate decision (FOMC)',60)));
+  return L.sort((a,b)=>a.t-b.t)})();
+function newsBlock(now=Date.now()){return NEWS.find(e=>now>=e.t-30*6e4&&now<=e.t+e.after*6e4)||null}
+function newsNext(now=Date.now()){return NEWS.find(e=>e.t+e.after*6e4>=now)||null}
+function newsLine(){const e=newsNext();if(!e)return'';const m=Math.round((e.t-Date.now())/6e4),d=new Date(e.t);
+  const when=m<=0?'now':m<60?`in ${m} min`:m<1440?`in ${Math.floor(m/60)}h ${m%60}m`:`in ${Math.floor(m/1440)}d ${Math.floor(m%1440/60)}h`;
+  return `<p class="note" id="tdNews">Next big USD news: <b>${e.n}</b>, ${d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})} ${fmt(d)} (${when}). Setups are blocked 30 min before and after. Fed speeches and surprise news are not in this list: check the Calendar tab.</p>`}
+/* M5 candle must CLOSE at the zone in the trade direction */
+function closeConf(d,x,side,z){const i=d.c.length-2;for(let j=i-1;j<=i;j++){const a=x.atr[j]||1,rg=(d.h[j]-d.l[j])||1e-9;
+    if(side>0&&d.l[j]<=z.hi+0.3*a&&d.c[j]>d.o[j]&&d.c[j]>=z.lo&&(d.c[j]-d.l[j])/rg>=0.6)return true;
+    if(side<0&&d.h[j]>=z.lo-0.3*a&&d.c[j]<d.o[j]&&d.c[j]<=z.hi&&(d.h[j]-d.c[j])/rg>=0.6)return true}
+  return false}
 function topDown(D){const r={why:[],tf:{}},T4=sTrend(D.h4.d,D.h4.x),T1=sTrend(D.h1.d,D.h1.x),T15=sTrend(D.m15.d,D.m15.x);
   r.tf.h4=T4;r.tf.h1=T1;r.tf.m15=T15;const price=D.m1.d.c[D.m1.d.c.length-1];r.price=price;
   const MC=mktClosed();if(MC){r.no=`Gold market is closed (${MC}).`;return r}
+  const pn=panicNow(D.m1.d,D.m1.x,'M1')||panicNow(D.m5.d,D.m5.x,'M5');
+  if(pn){r.panic=pn;r.no=`Panic move on ${pn.name}: a candle ${pn.size.toFixed(1)}× bigger than usual just ${pn.dir>0?'spiked up':'dropped'}. Don't chase it. Spreads widen and price often snaps back. Wait for 3 calmer candles.`;return r}
+  const nb=newsBlock();if(nb){r.newsNow=nb;r.no=`High-impact USD news: ${nb.n} at ${fmt(new Date(nb.t))}. No new trades from 30 min before to ${nb.after} min after. Price can jump both ways.`;return r}
   if(!T4.t||!T1.t||T4.t!==T1.t){r.no=`H4 (${T4.t>0?'up':T4.t<0?'down':'sideways'}) and H1 (${T1.t>0?'up':T1.t<0?'down':'sideways'}) do not agree, so there is no clear bias.`;return r}
   const side=T4.t;r.side=side;const a15=D.m15.x.atr[D.m15.x.c.length-2];
   const z=findZone(D.m15.d,D.m15.x,side,price);if(!z){r.no=`No fresh M15 ${side>0?'demand':'supply'} zone in the direction of the trend.`;return r}r.zone=z;
@@ -756,27 +797,141 @@ function topDown(D){const r={why:[],tf:{}},T4=sTrend(D.h4.d,D.h4.x),T1=sTrend(D.
   const tp1=after[0]??need,tp2=after[1]??tp1+side*R,tp3=after[2]??tp2+side*R,rr=Math.abs(tp1-entry)/R;
   Object.assign(r,{entry,sl,R,tp1,tp2,tp3,rr,obst,pdh,pdl,inZone});
   let sc=(T4.s===1&&T1.s===1?2:1)+Math.min(2,r.conf.length)+(market?1:0)+(rr>=2?1:0)+(sessNow()[0]==='good'?1:0)-(obst!==undefined?1:0);
-  r.confid=sc>=5?'High':sc>=3?'Medium':'Low';return r}
+  r.confid=sc>=5?'High':sc>=3?'Medium':'Low';
+  const a1h=D.h1.x.atr[D.h1.x.c.length-2],zr=v=>v>=z.lo-0.3*a1h&&v<=z.hi+0.3*a1h,cf=[];
+  PIV.forEach(q=>{if(zr(q.v))cf.push(q.n+' pivot')});if(zr(side>0?pdl:pdh))cf.push(side>0?'previous day low':'previous day high');
+  if((side>0?T1.sw.lo:T1.sw.hi).some(q=>zr(q.p)))cf.push('H1 swing');{const rnd=Math.round((side>0?z.hi:z.lo)/25)*25;if(zr(rnd))cf.push('round number')}
+  if([...panicZones(D.m15.d,D.m15.x,'M15'),...panicZones(D.h1.d,D.h1.x,'H1')].some(q=>q.dir===-side&&zr(q.v)))cf.push('panic zone');
+  r.checks=[[T4.s===1&&T1.s===1,'H4 and H1 both show clean swing structure'],[T15.t===side,'M15 trend agrees too'],
+    [cf.length>=1,'The zone lines up with another level'+(cf.length?' ('+cf.join(', ')+')':'')],[c5.list.length>0&&c1.list.length>0,'Confirmed on both M5 and M1'],
+    [market,'Price is at the zone now (market entry)'],[rr>=2&&obst===undefined,'Risk:reward 1 : 2 or better with a clear path to TP1'],[sessNow()[0]==='good','London open or London–New York overlap'],
+    [c5.sweepX!==null||c1.sweepX!==null,'Liquidity sweep first (stop hunt below/above the last swing, then back)'],
+    [closeConf(D.m5.d,D.m5.x,side,z),'An M5 candle has closed at the zone in the trade direction'],
+    [!newsBlock(),'No high-impact USD news within 30 minutes']];
+  r.aplus=r.checks.every(q=>q[0]);return r}
 const TDK='goldlive-tdrec';let TDR=[];try{TDR=(JSON.parse(localStorage.getItem(TDK)||'[]')||[]).filter(z=>z&&isFinite(z.t)&&isFinite(z.e)&&isFinite(z.sl)&&isFinite(z.tp)).slice(-100)}catch(e){TDR=[]}
 function tdRecord(r,d5){const now=Date.now();
-  if(r.type==='Market'&&!r.no&&!TDR.some(z=>z.res==='open'&&z.side===r.side&&now-z.t<30*60e3)){TDR.push({t:now,side:r.side,e:r.entry,sl:r.sl,tp:r.tp1,res:'open'});TDR=TDR.slice(-100)}
+  if(r.type==='Market'&&!r.no&&!TDR.some(z=>z.res==='open'&&z.side===r.side&&now-z.t<30*60e3)){TDR.push({t:now,side:r.side,e:r.entry,sl:r.sl,tp:r.tp1,res:'open',aplus:!!r.aplus,tp2:r.tp2});TDR=TDR.slice(-100)}
   TDR.forEach(z=>{if(z.res!=='open')return;for(let k=0;k<d5.t.length;k++){if(d5.t[k]+3e5<z.t)continue;
-      if(z.side>0?d5.l[k]<=z.sl:d5.h[k]>=z.sl){z.res='loss';break}if(z.side>0?d5.h[k]>=z.tp:d5.l[k]<=z.tp){z.res='win';break}}
+      if(z.side>0?d5.l[k]<=z.sl:d5.h[k]>=z.sl){z.res='loss';break}if(z.side>0?d5.h[k]>=z.tp:d5.l[k]<=z.tp){z.res='win';z.mg='run';z.wk=d5.t[k];try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}break}}
     if(z.res==='open'&&now-z.t>12*36e5)z.res='expired'});
+  TDR.forEach(z=>{if(z.mg!=='run')return;if(!isFinite(z.tp2)){z.mg='end';return}for(let k=0;k<d5.t.length;k++){if(d5.t[k]<=z.wk)continue;
+      if(z.side>0?d5.l[k]<=z.e:d5.h[k]>=z.e){z.mg='be';z.mt=d5.t[k];break}if(z.side>0?d5.h[k]>=z.tp2:d5.l[k]<=z.tp2){z.mg='tp2';z.mt=d5.t[k];break}}
+    if(z.mg==='run'&&now-z.t>12*36e5)z.mg='end'});
   try{localStorage.setItem(TDK,JSON.stringify(TDR))}catch(e){}}
+/* ---- Panic: a candle 2.5x bigger than usual that closes at its extreme ---- */
+function panicNow(d,x,name){const i=d.c.length-2;
+  for(let j=i;j>=i-2;j--){const a=x.atr[j-1]||1,rg=d.h[j]-d.l[j],pos=rg?(d.c[j]-d.l[j])/rg:0.5;
+    if(rg>=2.5*a&&(pos<=0.25||pos>=0.75))return{name,dir:pos>=0.75?1:-1,size:rg/a,ago:i-j}}
+  return null}
+function panicZones(d,x,tf){const i=d.c.length-2,out=[];
+  for(let k=i-1;k>=Math.max(15,i-150);k--){const a=x.atr[k-1]||1,rg=d.h[k]-d.l[k],pos=rg?(d.c[k]-d.l[k])/rg:0.5;
+    if(rg>=3*a&&(pos<=0.3||pos>=0.7))out.push({v:pos<=0.3?d.l[k]:d.h[k],dir:pos<=0.3?-1:1,t:d.t[k],tf})}
+  return out}
+/* ---- Trade levels: fresh M15/H1 zones with confluence (pivots, PDH/PDL, swings, round numbers) as Buy/Sell Limit plans ---- */
+function zonesAll(d,x,side,price,tag){const i=d.c.length-2,out=[];
+  for(let k=i-2;k>=Math.max(2,i-150);k--){const a=x.atr[k]||1,h1=Math.max(...d.h.slice(k+1,k+4)),l1=Math.min(...d.l.slice(k+1,k+4)),c1=d.c.slice(k+1,k+4);let z=null;
+    if(side>0&&d.c[k]<d.o[k]&&d.c[k+1]>d.o[k+1]&&h1-d.l[k]>=1.5*a&&Math.max(...c1)>d.h[k])z={lo:d.l[k],hi:d.o[k]};
+    if(side<0&&d.c[k]>d.o[k]&&d.c[k+1]<d.o[k+1]&&d.h[k]-l1>=1.5*a&&Math.min(...c1)<d.l[k])z={lo:d.o[k],hi:d.h[k]};
+    if(!z||(side>0?z.hi>=price:z.lo<=price))continue;let fresh=true;
+    for(let j=k+4;j<=i;j++){if(side>0?d.l[j]<z.hi:d.h[j]>z.lo){fresh=false;break}}
+    if(fresh)out.push({...z,tf:tag,k})}
+  return out}
+const LV={near:{}};
+function planLevels(D,trend){const p=D.m1.d.c[D.m1.d.c.length-1],a15=D.m15.x.atr[D.m15.x.c.length-2],a1=D.h1.x.atr[D.h1.x.c.length-2];
+  const PD=D.d1.d,pdh=PD.h[PD.h.length-2],pdl=PD.l[PD.l.length-2];let rng=0;for(let k=PD.h.length-5;k<PD.h.length-1;k++)rng+=PD.h[k]-PD.l[k];rng/=4;
+  const sw15=swings(D.m15.d.h,D.m15.d.l,D.m15.d.c.length-2),sw1=swings(D.h1.d.h,D.h1.d.l,D.h1.d.c.length-2);
+  const PZ=[...panicZones(D.m15.d,D.m15.x,'M15'),...panicZones(D.h1.d,D.h1.x,'H1')];
+  const res=[];
+  for(const side of [1,-1]){
+    let zs=[...zonesAll(D.m15.d,D.m15.x,side,p,'M15'),...zonesAll(D.h1.d,D.h1.x,side,p,'H1')].filter(z=>Math.abs((side>0?z.hi:z.lo)-p)<=1.2*rng);
+    zs.sort((u,v)=>side>0?v.hi-u.hi:u.lo-v.lo);const merged=[];
+    zs.forEach(z=>{const m=merged.find(q=>z.lo<=q.hi+0.2*a15&&z.hi>=q.lo-0.2*a15);if(m){m.lo=Math.min(m.lo,z.lo);m.hi=Math.max(m.hi,z.hi);m.tfs.add(z.tf)}else merged.push({...z,tfs:new Set([z.tf])})});
+    merged.slice(0,4).forEach(z=>{const lo=z.lo-0.3*a1,hi=z.hi+0.3*a1,inR=v=>v>=lo&&v<=hi,why=[...z.tfs].map(t=>t+(side>0?' demand zone':' supply zone'));
+      PIV.forEach(q=>{if(inR(q.v)&&((side>0&&q.n[0]!=='R')||(side<0&&q.n[0]!=='S')))why.push(q.n+' pivot')});
+      if(side>0&&inR(pdl))why.push('previous day low');if(side<0&&inR(pdh))why.push('previous day high');
+      if((side>0?sw1.lo:sw1.hi).some(q=>inR(q.p)))why.push('H1 swing '+(side>0?'low':'high'));
+      const pz=PZ.find(q=>q.dir===-side&&inR(q.v));if(pz)why.push(`${pz.tf} panic ${side>0?'low':'high'}`);
+      const rnd=Math.round((side>0?z.hi:z.lo)/25)*25;if(inR(rnd))why.push('round number '+bpf(rnd).replace(/\.00$/,''));
+      const entry=side>0?z.hi:z.lo,sl=side>0?z.lo-0.25*a15:z.hi+0.25*a15,R=Math.max(Math.abs(entry-sl),0.5*a15);
+      let liq=[...(side>0?sw15.hi:sw15.lo).map(q=>q.p),...(side>0?sw1.hi:sw1.lo).map(q=>q.p),side>0?pdh:pdl,...PIV.map(q=>q.v)].filter(v=>side>0?v>=entry+1.5*R:v<=entry-1.5*R).sort((u,v)=>side>0?u-v:v-u);
+      liq=liq.filter((v,k)=>k===0||Math.abs(v-liq[k-1])>0.3*a15);
+      const tp1=liq[0]??entry+side*2*R,tp2=liq[1]??tp1+side*R,rr=Math.abs(tp1-entry)/R;
+      const stars=Math.min(3,why.length-(z.tfs.size>1?0:0)),dist=Math.abs(p-entry);
+      res.push({side,entry,sl:side>0?entry-R:entry+R,tp1,tp2,rr,why,stars:Math.max(1,Math.min(3,why.length)),dist,near:dist<=0.6*a15,withT:trend===0?0.5:trend===side?1:0,key:side+':'+entry.toFixed(1)})})}
+  LV.lastPrice=p;const pick=side=>res.filter(q=>q.side===side&&q.rr>=1.5).sort((u,v)=>(v.withT-u.withT)||(v.stars-u.stars)||(u.dist-v.dist)).slice(0,2);
+  const pzs=PZ.filter(q=>Math.abs(q.v-p)<=1.2*rng).sort((u,v)=>Math.abs(u.v-p)-Math.abs(v.v-p)).slice(0,3);
+  return{p,pzs,list:[...pick(-1).sort((u,v)=>v.entry-u.entry),...pick(1).sort((u,v)=>v.entry-u.entry)]}}
+function renderLevels(D,trend){const MC=mktClosed(),L=planLevels(D,trend);LV.last=L;
+  if(!L.list.length){$('lv').innerHTML='<p class="note">No clean levels with at least 1 : 1.5 risk:reward within today\'s usual range. Check again later.</p>';return}
+  let html='',nowPut=false;
+  L.list.forEach(q=>{if(!nowPut&&q.entry<L.p){html+=`<div class="pct" style="text-align:center;margin:10px 0 0">Price now ${bpf(L.p)}</div>`;nowPut=true}
+    const buy=q.side>0,txt=`XAUUSD ${buy?'Buy':'Sell'} Limit ${bpf(q.entry)} SL ${bpf(q.sl)} TP ${bpf(q.tp1)}`;
+    if(q.near&&!LV.near[q.key]&&!MC){LV.near[q.key]=1;tst(`Price is near your ${buy?'Buy':'Sell'} level ${bpf(q.entry)}`)}
+    html+=`<div class="lvl${q.near?' near':''}"><div class="lvl-h"><b class="${buy?'tb':'ts'}">${buy?'BUY':'SELL'} LIMIT @ ${bpf(q.entry)}<span class="tag ${q.withT===1?'w':'c'}">${q.withT===1?'With trend':q.withT===0?'Against trend':'No clear trend'}</span>${q.near?'<span class="tag n">Price is here</span>':''}</b><span class="stars" aria-label="${q.stars} of 3">${'★'.repeat(q.stars)}${'☆'.repeat(3-q.stars)}</span></div>
+      <div class="lvl-g"><div><span>Stop loss</span><b class="dn">${bpf(q.sl)}</b></div><div><span>TP1</span><b class="up">${bpf(q.tp1)}</b></div><div><span>TP2</span><b class="up">${bpf(q.tp2)}</b></div><div><span>R:R</span><b>1 : ${q.rr.toFixed(1)}</b></div></div>
+      <small>Why here: ${q.why.join(' + ')}. ${usd(q.dist)} ${q.entry<L.p?'below':'above'} the price now.</small>
+      <button class="ghost sm" data-copy="${txt}" style="margin-top:8px">Copy order</button></div>`});
+  if(!nowPut)html+=`<div class="pct" style="text-align:center;margin:10px 0 0">Price now ${bpf(L.p)}</div>`;
+  if(L.pzs.length)html+=`<h3 class="sub">Panic zones nearby</h3><ul class="why">${L.pzs.map(q=>`<li><i class="${q.dir<0?'up':'dn'}">${q.dir<0?'▲':'▼'}</i>${bpf(q.v)}: ${q.tf} panic ${q.dir<0?'low, buyers stepped in here, often support':'high, sellers stepped in here, often resistance'} (${new Date(q.t).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})})</li>`).join('')}</ul>`;
+  html+='<button class="ghost sm" data-poster="levels" style="margin-top:12px">Share levels as picture</button>';
+  $('lv').innerHTML=html+`<p class="note">${MC?'Market is closed: plan these for the open. ':''}${BRK?'Prices are your broker\'s.':'Set "My broker price" to see these in your MT5 prices.'} Trade "Against trend" levels only with a smaller lot. Cancel a pending order if price closes through its zone first.</p>`}
+/* ---- Signal poster: the setup or today's levels as a branded 1080x1350 picture ---- */
+const imgLoad=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;setTimeout(()=>res(null),3000)});
+async function makePoster(kind,noImg){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const F='system-ui,-apple-system,Segoe UI,Roboto,sans-serif',GOLD='#d4a73a',UP='#26a69a',DN='#ef5350',BLUE='#5b8cff',INK='#e6e8eb',MUT='#8a919c';
+  g.fillStyle='#0c0e14';g.fillRect(0,0,W,H);g.fillStyle=GOLD;g.fillRect(0,0,W,10);
+  const [ic,lg]=noImg?[null,null]:await Promise.all([imgLoad('icon-192.png'),imgLoad('marketpulse-logo.png')]);
+  if(ic)g.drawImage(ic,60,50,130,130);if(lg){const w=620,h=w*lg.height/lg.width;g.drawImage(lg,215,115-h/2,w,h)}else{g.fillStyle=INK;g.font=`800 64px ${F}`;g.fillText('MarketPulse',215,138)}
+  const now=new Date().toLocaleString([], {day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+  g.fillStyle=MUT;g.font=`500 34px ${F}`;g.fillText(`XAUUSD · ${kind==='setup'?'Top-down setup (H4 → M1)':'Trade levels for today'}`,60,250);g.fillText(now,60,296);
+  g.fillStyle='#262b33';g.fillRect(60,330,W-120,2);let y=410;
+  const row=(k,v,col)=>{g.fillStyle=MUT;g.font=`500 38px ${F}`;g.fillText(k,60,y);g.fillStyle=col||INK;g.font=`700 46px ${F}`;g.textAlign='right';g.fillText(v,W-60,y);g.textAlign='left';y+=78};
+  if(kind==='setup'){const r=TD.last;if(!r||r.no){g.fillStyle=MUT;g.font=`800 96px ${F}`;g.fillText('NO TRADE',60,y+40);y+=140;g.fillStyle=INK;g.font=`500 36px ${F}`;
+      wrap(g,(r&&r.no)||'Waiting for a clean setup.',60,y,W-120,50);}
+    else{const buy=r.side>0;g.fillStyle=buy?'rgba(41,98,255,.22)':'rgba(239,83,80,.22)';rr(g,60,y-80,W-120,130,22);g.fill();
+      g.fillStyle=buy?BLUE:DN;g.font=`900 84px ${F}`;g.fillText(buy?'BUY':'SELL',96,y+14);g.fillStyle=INK;g.font=`600 40px ${F}`;g.textAlign='right';g.fillText(`${r.type} @ ${bpf(r.entry)}`,W-96,y+4);g.textAlign='left';y+=150;
+      row('Stop loss',bpf(r.sl),DN);row('TP1',bpf(r.tp1),UP);row('TP2',bpf(r.tp2),UP);row('TP3',bpf(r.tp3),UP);row('Risk : reward','1 : '+r.rr.toFixed(1));row('Confidence',r.confid,r.confid==='High'?UP:r.confid==='Low'?DN:GOLD);
+      g.fillStyle=MUT;g.font=`500 32px ${F}`;wrap(g,'Confirmation: '+(r.conf.length?r.conf.join(', '):'limit entry at the M15 zone'),60,y+10,W-120,44)}}
+  else{const L=LV.last;if(!L||!L.list.length){g.fillStyle=MUT;g.font=`700 48px ${F}`;g.fillText('No clean levels right now',60,y)}
+    else{let put=false;const line=q=>{const buy=q.side>0;g.fillStyle='#151920';rr(g,60,y-62,W-120,112,18);g.fill();
+        g.fillStyle=buy?BLUE:DN;g.font=`800 40px ${F}`;g.fillText(`${buy?'BUY':'SELL'} LIMIT ${bpf(q.entry)}`,90,y-12);g.fillStyle=GOLD;g.font=`600 34px ${F}`;g.textAlign='right';g.fillText('★'.repeat(q.stars)+'☆'.repeat(3-q.stars),W-90,y-12);g.textAlign='left';
+        g.fillStyle=MUT;g.font=`500 30px ${F}`;g.fillText(`SL ${bpf(q.sl)}   TP1 ${bpf(q.tp1)}   TP2 ${bpf(q.tp2)}   R:R 1:${q.rr.toFixed(1)}`,90,y+32);y+=132};
+      L.list.forEach(q=>{if(!put&&q.entry<L.p){g.fillStyle=GOLD;g.font=`700 36px ${F}`;g.textAlign='center';g.fillText(`Price now ${bpf(L.p)}`,W/2,y-14);g.textAlign='left';y+=62;put=true}line(q)});
+      if(!put){g.fillStyle=GOLD;g.font=`700 36px ${F}`;g.textAlign='center';g.fillText(`Price now ${bpf(L.p)}`,W/2,y-14);g.textAlign='left'}}}
+  g.fillStyle='#262b33';g.fillRect(60,H-190,W-120,2);g.fillStyle=INK;g.font=`700 36px ${F}`;g.fillText('Free app: zentrixitsolutions.github.io/goldlive',60,H-128);
+  g.fillStyle=MUT;g.font=`500 28px ${F}`;g.fillText(`Analysis, not financial advice. Prices: ${BRK?'broker-matched':'signal feed'}. By Zentrix IT Solutions.`,60,H-78);
+  return cv}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function wrap(g,t,x,y,w,lh){const words=String(t).split(' ');let line='';for(const wd of words){const test=line?line+' '+wd:wd;if(g.measureText(test).width>w&&line){g.fillText(line,x,y);y+=lh;line=wd}else line=test}if(line)g.fillText(line,x,y)}
+async function sharePoster(kind){const toB=c=>new Promise(r=>{try{c.toBlob(r,'image/png')}catch(e){r(null)}});let blob=await toB(await makePoster(kind));if(!blob)blob=await toB(await makePoster(kind,true));if(!blob){tst('Could not make the picture');return}
+  const name=`MarketPulse-${kind}-${Date.now()}.png`,file=new File([blob],name,{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'MarketPulse',text:'Gold setup from MarketPulse: zentrixitsolutions.github.io/goldlive'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);tst('Picture saved')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-poster]');if(b)sharePoster(b.dataset.poster)});
 async function loadTD(){if(TD.busy)return;TD.busy=true;
   try{const L=[['h4','4h'],['h1','1h'],['m15','15m'],['m5','5m'],['m1','1m']],raw=await Promise.all([...L.map(([,tf])=>kl(tf,200)),kl('1d',5)]),D={};
-    L.forEach(([k],n)=>{D[k]={d:raw[n],x:build(raw[n])}});D.d1={d:raw[5]};const r=topDown(D);tdRecord(r,D.m5.d);TD.at=Date.now();renderTD(r)}
+    L.forEach(([k],n)=>{D[k]={d:raw[n],x:build(raw[n])}});D.d1={d:raw[5]};const r=topDown(D);tdRecord(r,D.m5.d);TD.at=Date.now();TD.last=r;renderTD(r);
+    try{renderLevels(D,r.tf.h4.t&&r.tf.h4.t===r.tf.h1.t?r.tf.h4.t:0)}catch(err){$('lv').innerHTML='<p class="note">Could not mark the levels.</p>'}}
   catch(e){$('td').innerHTML='<p class="note">Could not read the timeframes. Check your internet connection.</p>'}
   TD.busy=false;clearTimeout(TD.timer);TD.timer=setTimeout(()=>{TD.timer=null;if($('v-signal').classList.contains('on')&&!document.hidden)loadTD();else TD.timer=setTimeout(loadTD,30000)},30000)}
-function renderTD(r){const ar=t=>t>0?'↑ Up':t<0?'↓ Down':'→ Side',cl=t=>t>0?'up':t<0?'dn':'';
+let TDMODE='aplus';try{if(localStorage.getItem('goldlive-tdmode')==='all')TDMODE='all'}catch(e){}
+function aplusToday(){const d0=new Date();d0.setHours(0,0,0,0);return TDR.filter(q=>q.aplus&&q.t>=d0.getTime()).length}
+function renderTD(r){$('tdMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tm===TDMODE));
+  if(TDMODE==='aplus'&&!r.no&&!r.aplus){r={...r,no:`Not an A+ setup yet. A setup is shown only when all ${r.checks.length} checks below pass.`,aplusMiss:r.checks}}
+  else if(TDMODE==='aplus'&&!r.no&&r.aplus&&aplusToday()>=2&&!TDR.some(q=>q.aplus&&Math.abs(q.e-r.entry)<0.01)){r={...r,no:"Today's 2 A+ setups are done. No more trades today: protect what you have."}}const ar=t=>t>0?'↑ Up':t<0?'↓ Down':'→ Side',cl=t=>t>0?'up':t<0?'dn':'';
   const z=r.zone,chips=`<div class="tfrow"><div class="tfc ${cl(r.tf.h4.t)}">H4<b>${ar(r.tf.h4.t)}</b></div><div class="tfc ${cl(r.tf.h1.t)}">H1<b>${ar(r.tf.h1.t)}</b></div><div class="tfc ${z?'ok':''}">M15<b>${z?'Zone':'No zone'}</b></div><div class="tfc ${r.conf&&r.conf.some(q=>q.startsWith('M5'))?'ok':''}">M5<b>${r.conf&&r.conf.some(q=>q.startsWith('M5'))?'✓':'–'}</b></div><div class="tfc ${r.conf&&r.conf.some(q=>q.startsWith('M1'))?'ok':''}">M1<b>${r.conf&&r.conf.some(q=>q.startsWith('M1'))?'✓':'–'}</b></div></div>`;
-  const done=TDR.filter(q=>q.res==='win'||q.res==='loss'),w=done.filter(q=>q.res==='win').length,run=TDR.filter(q=>q.res==='open').length;
-  const rec=`<div class="bt">Live record on this device: <b>${TDR.length} market setup${TDR.length===1?'':'s'}</b>${done.length?`, <b class="${w/done.length>=0.5?'up':'dn'}">${w} hit TP1, ${done.length-w} hit SL (${Math.round(w/done.length*100)}%)</b>`:''}${run?`, ${run} running`:''}. Every market setup is saved and checked against the real candles afterwards.</div>`;
+  const RS=TDMODE==='aplus'?TDR.filter(q=>q.aplus):TDR,done=RS.filter(q=>q.res==='win'||q.res==='loss'),w=done.filter(q=>q.res==='win').length,run=RS.filter(q=>q.res==='open').length;
+  const mg2=done.filter(q=>q.res==='win'&&(q.mg==='tp2'||q.mg==='be'));
+  const rec=`<div class="bt">${TDMODE==='aplus'?'A+ ':''}Live record on this device: <b>${RS.length} ${TDMODE==='aplus'?'A+ ':'market '}setup${RS.length===1?'':'s'}</b>${done.length?`, <b class="${w/done.length>=0.5?'up':'dn'}">${w} hit TP1, ${done.length-w} hit SL (${Math.round(w/done.length*100)}%)</b>`:''}${run?`, ${run} running`:''}${mg2.length?`. After TP1: ${mg2.filter(q=>q.mg==='tp2').length} reached TP2, ${mg2.filter(q=>q.mg==='be').length} closed at breakeven`:''}. Every market setup is saved and checked against the real candles afterwards.</div>`;
   const trendTxt=`<ul class="why"><li><i class="${cl(r.tf.h4.t)}">${r.tf.h4.t>0?'▲':r.tf.h4.t<0?'▼':'•'}</i>H4: ${r.tf.h4.txt}</li><li><i class="${cl(r.tf.h1.t)}">${r.tf.h1.t>0?'▲':r.tf.h1.t<0?'▼':'•'}</i>H1: ${r.tf.h1.txt}</li></ul>`;
-  if(r.no){$('td').innerHTML=`${chips}<div class="setup"><span class="nt">NO TRADE</span><p style="margin:6px 0 0">${r.no}</p></div>${trendTxt}<p class="note">No trade is a good answer: waiting for every condition is what keeps accuracy up.</p>${rec}`;return}
+  const live=RS.slice().reverse().find(q=>q.mg==='run'),fin=RS.slice().reverse().find(q=>(q.mg==='be'||q.mg==='tp2')&&Date.now()-(q.mt||0)<3*36e5);
+  const mgmt=live?`<div class="setup ${live.side>0?'buy':'sell'}" id="tdMg"><b>TP1 hit on your ${live.side>0?'Buy':'Sell'} from ${bpf(live.e)} 🎯</b><p style="margin:6px 0 0">Now: <b>close half</b> of the lot and <b>move your stop loss to ${bpf(live.e)}</b> (breakeven). Let the rest run to TP2 ${bpf(live.tp2)}. Worst case from here is no loss.</p></div>`
+    :fin?`<div class="setup" id="tdMg"><b>${fin.mg==='tp2'?'TP2 hit 🎯 Full target reached.':'Rest closed at breakeven: the first half was profit, no loss on the rest.'}</b></div>`:'';
+  const miss=r.aplusMiss?`<h3 class="sub">A+ checks</h3><ul class="chk">${r.aplusMiss.map(([v,t])=>`<li class="${v?'ok':''}"><i>${v?'✓':'✕'}</i><span>${t}</span></li>`).join('')}</ul>`:'';
+  if(r.no){$('td').innerHTML=`${mgmt}${chips}<div class="setup"><span class="nt">NO TRADE</span><p style="margin:6px 0 0">${r.no}</p></div>${miss}${trendTxt}${newsLine()}<p class="note">No trade is a good answer: waiting for every condition is what keeps accuracy up.</p>${rec}`;return}
   const s1=r.side>0,f=v=>bpf(v);
-  $('td').innerHTML=`${chips}<div class="setup ${s1?'buy':'sell'}"><dl style="margin:0">
+  $('td').innerHTML=`${mgmt}${chips}<div class="setup ${s1?'buy':'sell'}"><dl style="margin:0">
     <dt>Bias</dt><dd class="${s1?'tb':'ts'}">${s1?'Buy':'Sell'} (H4 and H1 ${s1?'up':'down'})</dd>
     <dt>Zone (M15)</dt><dd>${f(z.lo)} – ${f(z.hi)} ${s1?'demand':'supply'}</dd>
     <dt>Entry</dt><dd>${r.type==='Market'?`Market @ ${f(r.entry)}`:`${s1?'Buy':'Sell'} Limit @ ${f(r.entry)}`}</dd>
@@ -785,9 +940,12 @@ function renderTD(r){const ar=t=>t>0?'↑ Up':t<0?'↓ Down':'→ Side',cl=t=>t>
     <dt>Risk:reward</dt><dd>1 : ${r.rr.toFixed(1)}${r.obst!==undefined?` <small style="font-weight:400;color:var(--gold)">(level at ${f(r.obst)} before TP1)</small>`:''}</dd>
     <dt>Confirmation</dt><dd>${r.conf.length?r.conf.join(', '):'None yet: '+(r.type==='Limit'?'wait for price to reach the zone':'none')}</dd>
     <dt>Invalidation</dt><dd>An M15 close ${s1?'below':'above'} ${f(s1?z.lo:z.hi)}</dd>
-    <dt>News</dt><dd style="font-weight:400">Check the Calendar tab. No trade 30 min before or after high-impact USD news.</dd>
-    <dt>Confidence</dt><dd class="${r.confid==='High'?'up':r.confid==='Low'?'dn':'gold'}">${r.confid}</dd></dl></div>
-    ${trendTxt}${BRK?'':'<p class="note">Prices are from the signal feed. Set "My broker price" to see your MT5 prices.</p>'}
+    <dt>Manage</dt><dd style="font-weight:400">At TP1 ${f(r.tp1)}: close half and move SL to ${f(r.entry)} (breakeven). Let the rest run to TP2.</dd>
+    <dt>News</dt><dd style="font-weight:400">No high-impact USD news in the next 30 min.</dd>
+    <dt>Confidence</dt><dd class="${r.aplus?'up':r.confid==='High'?'up':r.confid==='Low'?'dn':'gold'}">${r.aplus?`A+ (all ${r.checks.length} checks passed)`:r.confid}</dd></dl></div>
+    ${r.aplus?'<p class="rmsg" style="color:var(--up)">A+ setup: every check passed. Still use your stop loss; no setup wins every time.</p>':''}
+    ${trendTxt}${newsLine()}${BRK?'':'<p class="note">Prices are from the signal feed. Set "My broker price" to see your MT5 prices.</p>'}
+    <button class="ghost sm" data-poster="setup" style="margin-top:10px">Share as picture</button>
     <p class="note">Risk at most 1% per trade and size the lot from the stop loss. Analysis, not financial advice.</p>${rec}`}
 /* ---- Scalping mode: 1m/5m candles, higher-timeframe bias, spread-aware targets, refreshed every 15 s ---- */
 const SC={tf:'1m',busy:false,timer:null,at:0,data:null};const SC_HI={'1m':['15m',9e5],'5m':['1h',36e5]};
@@ -811,7 +969,7 @@ async function loadScalp(){if(SC.busy)return;SC.busy=true;
   catch(e){$('scalp').innerHTML='<p class="note">Could not load fast candles. Check your internet connection.</p>'}
   SC.busy=false;clearTimeout(SC.timer);SC.timer=setTimeout(()=>{if($('v-signal').classList.contains('on')&&!document.hidden)loadScalp();else SC.timer=setTimeout(loadScalp,15000)},15000)}
 function renderScalp(){if(!SC.data)return;const {d,x,tr,lab}=SC.data,i=x.c.length-2,r=readAt(d,x,i,tr[i],lab),MC=mktClosed();
-  const side=MC?'wait':r.S>=RD_TH?'buy':r.S<=-RD_TH?'sell':'wait',a=x.atr[i];
+  const PN=panicNow(d,x,SC.tf),side=(MC||PN)?'wait':r.S>=RD_TH?'buy':r.S<=-RD_TH?'sell':'wait',a=x.atr[i];
   let avg=0;for(let k=i-60;k<i;k++)avg+=x.atr[k]||0;avg/=60;const spd=avg?a/avg:1;
   const ses=sessNow(),t=scalpTest(d,x,tr,lab),tot=t.w+t.l,pct=tot?Math.round(t.w/tot*100):0,hrs=Math.round(600*(SC.tf==='1m'?1:5)/60);
   const tpD=a,slD=a,ratio=SPR>0?tpD/SPR:99,bal=num('bal'),rk=num('risk'),lot=Math.floor(bal*rk/100/((slD+SPR)*100)*100+1e-9)/100;
@@ -820,7 +978,7 @@ function renderScalp(){if(!SC.data)return;const {d,x,tr,lab}=SC.data,i=x.c.lengt
   const e0=x.c[i],slP=side==='buy'?e0-slD:e0+slD,tpP=side==='buy'?e0+tpD:e0-tpD;
   $('scalp').innerHTML=`<div class="sc-top"><span class="pill ${MC?'bad':ses[0]}">${MC?'Market closed':ses[1]}</span><span class="pill ${spd>1.3?'good':spd<0.7?'bad':'mid'}">${spd>1.3?'Fast market':spd<0.7?'Slow market':'Normal speed'} (${spd.toFixed(1)}× usual)</span></div>
     <div class="rd-v"><span class="sigb ${side}">${{buy:'SCALP BUY',sell:'SCALP SELL',wait:'WAIT'}[side]}</span><span class="conf"><b>${Math.round(Math.abs(r.S)/RD_MAX*100)}%</b>signal strength</span></div>
-    ${MC?`<p class="rd-sum">Gold is closed (${MC}). No scalps until it reopens.</p>`:side==='wait'?`<p class="rd-sum">No clean scalp on the ${SC.tf} chart right now. Wait for a stronger candle in the direction of the ${lab} trend.</p>`
+    ${MC?`<p class="rd-sum">Gold is closed (${MC}). No scalps until it reopens.</p>`:PN?`<p class="rd-sum" style="color:var(--dn)">Panic move: a candle ${PN.size.toFixed(1)}× bigger than usual just ${PN.dir>0?'spiked up':'dropped'}. Don't chase it. Wait for 3 calmer candles.</p>`:side==='wait'?`<p class="rd-sum">No clean scalp on the ${SC.tf} chart right now. Wait for a stronger candle in the direction of the ${lab} trend.</p>`
     :`<div class="res" style="margin-top:12px;padding-top:0;border:0">
       <div><span>Target</span><b class="up">${usd(tpD)}</b><span>${pips(tpD)}</span></div>
       <div><span>Stop loss</span><b class="dn">${usd(slD)}</b><span>${pips(slD)}</span></div>
@@ -989,18 +1147,34 @@ $('jCopy').addEventListener('click',async()=>{const b=$('jCopy');
   const csv=['date,side,lots,entry,exit,profit,note,habits'].concat(J.map(t=>[new Date(t.t).toISOString(),t.s,t.l,t.e,t.x,jpl(t).toFixed(2),'"'+t.n.replace(/"/g,'""')+'"','"'+(t.g||[]).map(k=>TAGN[k]).join('; ')+'"'].join(','))).join('\n');
   try{await navigator.clipboard.writeText(csv);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}
   setTimeout(()=>{b.textContent='Copy CSV'},2000)});
-function renderBrk(){const st=$('brkState');if(!BRK){st.innerHTML='';return}
-  const hrs=(Date.now()-BRK.at)/36e5,ago=hrs<1?Math.max(1,Math.round(hrs*60))+' min ago':Math.round(hrs)+' h ago';
-  st.innerHTML=`<p class="brk-on">Using your broker's prices: difference <b>${BRK.off>=0?'+':'−'}$${Math.abs(BRK.off).toFixed(2)}</b> from the signal feed, set ${ago}.${hrs>12?' <span class="dn">Update it now, the difference can drift.</span>':''}</p><button class="ghost sm" id="brkClear" style="margin-top:8px">Stop using broker price</button>`}
+const BRK_AT={t:0,err:''};
+function brkApply(off,mode){BRK={off,at:Date.now(),mode};try{localStorage.setItem('goldlive-broker',JSON.stringify(BRK))}catch(e){}
+  renderBrk();if(P.cache)renderPred();if(SC.data)renderScalp();if(ASSET==='gold'&&$('v-signal').classList.contains('on')){loadExtra();loadTD()}}
+async function autoBroker(){if(BRKMODE!=='auto'||ASSET!=='gold')return;
+  try{const [r,k]=await Promise.all([fetch('https://xaus.com/api/v1/spot').then(x=>{if(!x.ok)throw new Error('http');return x.json()}),kl('1m',2)]);
+    const spot=+r.spot_usd_oz,paxg=k.c[k.c.length-1],off=spot-paxg;
+    if(!(spot>100)||!(paxg>100)||Math.abs(off)>200)throw new Error('bad');
+    BRK_AT.err='';BRK_AT.t=Date.now();const changed=!BRK||BRK.mode!=='auto'||Math.abs(BRK.off-off)>=0.05;
+    if(changed)brkApply(off,'auto');else{BRK.at=Date.now();renderBrk()}}
+  catch(e){BRK_AT.err='Could not reach the live gold price. Using the last known difference.';renderBrk()}}
+function renderBrk(){const st=$('brkState'),man=BRKMODE==='manual';
+  $('brkMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.bm===BRKMODE));$('brkManual').hidden=!man;
+  if(!BRK){st.innerHTML=man?'':'<p class="brk-on">Connecting to the live gold price…</p>';return}
+  const mins=(Date.now()-BRK.at)/6e4,ago=mins<1?'just now':mins<60?Math.round(mins)+' min ago':Math.round(mins/60)+' h ago';
+  const diff=`<b>${BRK.off>=0?'+':'−'}$${Math.abs(BRK.off).toFixed(2)}</b>`;
+  st.innerHTML=man?`<p class="brk-on">Using the price you typed: difference ${diff} from the signal feed, set ${ago}.${mins>720?' <span class="dn">This is old. Type the price again, or switch to Automatic.</span>':''}</p><button class="ghost sm" id="brkClear" style="margin-top:8px">Stop using broker price</button>`
+    :`<p class="brk-on"><span class="live"></span>Automatic: following the live gold spot price. Difference ${diff} from the signal feed, updated ${ago}. Your MT5 Bid can be a few cents lower because of the spread.</p>${BRK_AT.err?`<p class="note dn">${BRK_AT.err}</p>`:''}`}
+$('brkMode').addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b||b.dataset.bm===BRKMODE)return;BRKMODE=b.dataset.bm;
+  try{localStorage.setItem('goldlive-brkmode',BRKMODE)}catch(err){}renderBrk();if(BRKMODE==='auto')autoBroker()});
 $('brkSave').addEventListener('click',()=>{const v=num('brkIn'),C=P.cache&&P.cache['15m'];
   if(!C){$('brkErr').textContent='Wait a moment for live prices to load, then try again.';return}
   const live=C.d.c[C.d.c.length-1],off=v-live;
   if(!(v>0)||Math.abs(off)>200){$('brkErr').textContent='Enter the gold price from your broker, for example 3789.42.';return}
-  $('brkErr').textContent='';BRK={off,at:Date.now()};try{localStorage.setItem('goldlive-broker',JSON.stringify(BRK))}catch(e){}
-  $('brkIn').value='';renderBrk();renderPred();P.at=0;loadExtra();tst("Done. Prices now match your broker.")});
+  $('brkErr').textContent='';$('brkIn').value='';brkApply(off,'manual');tst("Done. Prices now match your broker.")});
 $('brkIn').addEventListener('input',()=>{$('brkErr').textContent=''});
 $('brkState').addEventListener('click',e=>{if(e.target.id!=='brkClear')return;BRK=null;try{localStorage.removeItem('goldlive-broker')}catch(err){}renderBrk();if(P.cache)renderPred();loadExtra()});
-renderBrk();
+renderBrk();autoBroker();setInterval(()=>{if(!document.hidden)autoBroker()},120000);
+setInterval(()=>{if(BRK)renderBrk()},60000);
 {const TFMS={'5m':3e5,'15m':9e5,'1h':36e5};const cd=()=>{const el=$('rdCd');if(!el)return;const ms=TFMS[P.tf]||9e5,left=Math.ceil((ms-Date.now()%ms)/1000),
    hh=Math.floor(left/3600),mm=Math.floor(left%3600/60),ss=left%60,two=v=>String(v).padStart(2,'0');
    el.textContent=`${P.tf} candle closes in ${hh?hh+':':''}${two(mm)}:${two(ss)}`};cd();setInterval(cd,1000)}
@@ -1009,6 +1183,13 @@ $('sprIn').addEventListener('input',()=>{const v=parseFloat($('sprIn').value);if
 $('stf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b||b.dataset.tf===SC.tf)return;SC.tf=b.dataset.tf;
   $('stf').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b));$('scalp').innerHTML='<p class="note">Loading fast candles…</p>';SC.data=null;SC.busy=false;loadScalp()});
 setInterval(()=>{const el=$('scAgo');if(el&&SC.at){const s2=Math.round((Date.now()-SC.at)/1000);el.innerHTML=`<span class="live"></span>Live · updated ${s2<5?'just now':s2+' s ago'}`}},1000);
+$('lv').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);tst('Order copied: '+b.dataset.copy)}catch(err){tst(b.dataset.copy)}});
+{let VIEW='simple';try{if(localStorage.getItem('goldlive-view')==='pro')VIEW='pro'}catch(e){}
+  const setView=v=>{VIEW=v;document.body.classList.toggle('simple',v==='simple');$('viewSw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));try{localStorage.setItem('goldlive-view',v)}catch(e){}};
+  setView(VIEW);$('viewSw').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){setView(b.dataset.view);if(b.dataset.view==='pro')tst('Pro view: every tool is shown')}})}
+$('tdMode').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b||b.dataset.tm===TDMODE)return;TDMODE=b.dataset.tm;
+  try{localStorage.setItem('goldlive-tdmode',TDMODE)}catch(err){}if(TD.last)renderTD(TD.last);else $('tdMode').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z.dataset.tm===TDMODE))});
+$('tdMode').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z.dataset.tm===TDMODE));
 $('jTags').innerHTML=TAGS.map(([k,t])=>`<button type="button" data-tag="${k}">${t}</button>`).join('');
 $('jTags').addEventListener('click',e=>{const b=e.target.closest('[data-tag]');if(!b)return;const k=b.dataset.tag;jSel.has(k)?jSel.delete(k):jSel.add(k);b.classList.toggle('on',jSel.has(k))});
 $('jLim').value=LIM;
@@ -1026,7 +1207,7 @@ $('reader').addEventListener('click',e=>{if(!e.target.closest('[data-plan]')||!P
 renderJ();
 /* ---- Gold / Silver switch ---- */
 $('symsw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===ASSET));
-if(ASSET!=='gold'){const nm=ASSETS[ASSET][1];document.querySelectorAll('#v-signal .pad > .card').forEach(c=>{c.hidden=c.id!=='silverNote'});
+if(ASSET!=='gold'){const nm=ASSETS[ASSET][1];document.querySelectorAll('#v-signal .pad > .card').forEach(c=>{c.hidden=c.id!=='silverNote'});$('viewSw').style.display='none';
   $('altT').textContent=nm+' mode';$('altP').textContent=`MarketPulse's own estimates, ranges, patterns and levels are built for gold only. The TradingView technical rating below is live for ${nm}.`}
 const setSym=v=>{if(v===ASSET)return;try{localStorage.setItem('goldlive-sym',v)}catch(err){}location.reload()};
 $('symsw').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSym(b.dataset.s)});
@@ -1076,6 +1257,9 @@ addEventListener('offline',netState);
 addEventListener('online',()=>{netState();tst('Back online');if(P.cache){P.at=0;loadPred();loadExtra()}});
 netState();
 
+/* Community link: paste your WhatsApp channel or Telegram link here to show the button */
+const COMMUNITY={url:'',label:'Join our WhatsApp channel'};
+if(COMMUNITY.url){$('commBtn').hidden=false;$('commLbl').textContent=COMMUNITY.label}
 const goTab=v=>{const b=document.querySelector(`nav.tabs button[data-v="${v}"]`);if(b)b.click()};
 ctx.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;closeMenu();
   if(a==='refresh'){location.reload()}
@@ -1084,6 +1268,7 @@ ctx.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if
   else if(a==='share'){if(navigator.share){try{await navigator.share({title:'MarketPulse',text:'Live gold, silver, Bitcoin and US100 charts, signals and tools by Zentrix IT Solutions',url:APP_URL})}catch(err){}}
     else{try{await navigator.clipboard.writeText(APP_URL);tst('App link copied')}catch(err){tst(APP_URL)}}}
   else if(a==='intro'){showIntro()}
+  else if(a==='community'&&COMMUNITY.url){const l=document.createElement('a');l.href=COMMUNITY.url;l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();l.remove()}
   else if(a==='legal'){openSheet('legal')}
   else if(a==='journal'){goTab('journal');setTimeout(()=>{$('jEnt').focus()},150)}
   else if(a==='about'){goTab('tools');setTimeout(()=>{const el=document.querySelector('.about');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},150)}
